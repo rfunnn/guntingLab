@@ -5,28 +5,21 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HomeScreen from './screens/HomeScreen';
 import UploadScreen from './screens/UploadScreen';
-import PreviewScreen from './screens/PreviewScreen';
-import GeneratingScreen from './screens/GeneratingScreen';
-import ResultsScreen from './screens/ResultsScreen';
+import GalleryScreen from './screens/GalleryScreen';
+import View360Screen from './screens/View360Screen';
 
 import { colors } from './constants/theme';
 
 export type RootStackParamList = {
   Home: undefined;
   Upload: undefined;
-  Preview: { imageUri: string };
-  Generating: {
-    imageUri: string;
+  Gallery: { imageUri: string };
+  View360: {
+    imageUri: string;       // original selfie — used to generate side/back angles
     styleId: string;
     styleLabel: string;
     styleEmoji: string;
-    colorLabel: string;
-  };
-  Results: {
-    imageUri: string;
-    styleLabel: string;
-    styleEmoji: string;
-    output: string;
+    frontImageUri: string;  // already-generated front view from GalleryScreen
   };
 };
 
@@ -49,9 +42,8 @@ export default function App() {
       >
         <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Upload" component={UploadScreen} options={{ title: 'Upload Photo' }} />
-        <Stack.Screen name="Preview" component={PreviewScreen} options={{ title: 'Choose Style' }} />
-        <Stack.Screen name="Generating" component={GeneratingScreen} options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="Results" component={ResultsScreen} options={{ title: 'Your New Look' }} />
+        <Stack.Screen name="Gallery" component={GalleryScreen} options={{ title: 'Your Hairstyles' }} />
+        <Stack.Screen name="View360" component={View360Screen} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

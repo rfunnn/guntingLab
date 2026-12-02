@@ -68,7 +68,7 @@ export default function UploadScreen({ navigation }: Props) {
 
   function handleNext() {
     if (!imageUri) return;
-    navigation.navigate('Preview', { imageUri });
+    navigation.navigate('Gallery', { imageUri });
   }
 
   return (
@@ -146,7 +146,7 @@ export default function UploadScreen({ navigation }: Props) {
             style={styles.nextGradient}
           >
             <Text style={[styles.nextText, !imageUri && styles.nextTextDisabled]}>
-              Preview My Look →
+              Generate All Hairstyles →
             </Text>
           </LinearGradient>
         </TouchableOpacity>

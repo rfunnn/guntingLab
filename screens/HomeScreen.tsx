@@ -30,7 +30,7 @@ export default function HomeScreen({ navigation }: Props) {
   const glowAnim    = useRef(new Animated.Value(0.4)).current;
   const leftBlink   = useRef(new Animated.Value(1)).current;
   const rightBlink  = useRef(new Animated.Value(1)).current;
-  const mouthH      = useRef(new Animated.Value(2)).current;
+  const mouthScale  = useRef(new Animated.Value(0.15)).current;
   const scanAnim    = useRef(new Animated.Value(0)).current;
 
   const active      = useRef(true);
@@ -115,10 +115,10 @@ export default function HomeScreen({ navigation }: Props) {
     let talking = true;
     const animateMouth = () => {
       if (!talking) return;
-      Animated.timing(mouthH, {
-        toValue: 6 + Math.random() * 18,   // 6–24 px open
-        duration: 70 + Math.random() * 90, // 70–160 ms per beat
-        useNativeDriver: false,
+      Animated.timing(mouthScale, {
+        toValue: 0.25 + Math.random() * 0.75, // 0.25–1.0 open
+        duration: 70 + Math.random() * 90,     // 70–160 ms per beat
+        useNativeDriver: true,
       }).start(({ finished }) => {
         if (finished && talking) animateMouth();
       });
@@ -127,7 +127,7 @@ export default function HomeScreen({ navigation }: Props) {
 
     const closeMouth = () => {
       talking = false;
-      Animated.timing(mouthH, { toValue: 2, duration: 120, useNativeDriver: false }).start();
+      Animated.timing(mouthScale, { toValue: 0.12, duration: 120, useNativeDriver: true }).start();
     };
 
     // Speak the line in a robotic voice (only if screen is focused)
@@ -250,7 +250,7 @@ export default function HomeScreen({ navigation }: Props) {
 
             {/* Mouth */}
             <View style={styles.mouthTrack}>
-              <Animated.View style={[styles.mouth, { height: mouthH }]}>
+              <Animated.View style={[styles.mouth, { transform: [{ scaleY: mouthScale }] }]}>
                 <LinearGradient
                   colors={['#7C3AED', '#4C1D95']}
                   style={StyleSheet.absoluteFillObject}
@@ -446,17 +446,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#080812',
     borderRadius: 14,
     alignItems: 'center',
-    justifyContent: 'flex-end',   // grows upward from bottom
-    paddingBottom: 2,
+    justifyContent: 'center',   // centered — scaleY opens symmetrically
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: 'rgba(124,58,237,0.5)',
   },
   mouth: {
     width: '72%',
+    height: 22,
     borderRadius: 6,
     overflow: 'hidden',
-    minHeight: 2,
   },
 
   ventPanel: {

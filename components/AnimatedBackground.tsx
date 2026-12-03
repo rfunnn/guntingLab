@@ -1,129 +1,95 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Line } from 'react-native-svg';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Dimensions, StyleSheet, View } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
+const COUNT = 38;
 
-const COUNT = 42;
-const CONN  = 90;
-
-interface Dot {
-  x: number; y: number;
-  vx: number; vy: number;
+interface Particle {
+  x: number;
+  y: number;
   r: number;
-  base: number;
-  po: number;
-  ps: number;
   purple: boolean;
+  base: number;
+  driftX: Animated.Value;
+  driftY: Animated.Value;
+  op: Animated.Value;
 }
-interface DS { x: number; y: number; r: number; op: number; purple: boolean }
-interface LS { x1: number; y1: number; x2: number; y2: number; a: number }
 
-function seedDots(): Dot[] {
-  return Array.from({ length: COUNT }, (_, i) => ({
-    x:  Math.random() * width,
-    y:  Math.random() * height,
-    vx: (Math.random() - 0.5) * 0.55,
-    vy: (Math.random() - 0.5) * 0.55,
-    r:  Math.random() * 1.4 + 0.7,
-    base: Math.random() * 0.28 + 0.06,
-    po: Math.random() * Math.PI * 2,
-    ps: 0.001 + Math.random() * 0.003,
-    purple: i % 5 === 0,
-  }));
+function mkParticles(): Particle[] {
+  return Array.from({ length: COUNT }, () => {
+    const base = 0.15 + Math.random() * 0.45;
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1 + Math.random() * 2.2,
+      purple: Math.random() > 0.35,
+      base,
+      driftX: new Animated.Value(0),
+      driftY: new Animated.Value(0),
+      op: new Animated.Value(base),
+    };
+  });
 }
 
 export default function AnimatedBackground() {
-  const dotsRef = useRef<Dot[]>(seedDots());
-  const [view, setView] = useState<{ ds: DS[]; ls: LS[] }>({ ds: [], ls: [] });
-  const rafRef  = useRef<ReturnType<typeof requestAnimationFrame>>();
-  const lastRef = useRef(0);
+  const pts = useRef<Particle[]>(mkParticles());
 
   useEffect(() => {
-    const STEP = 40; // 25 fps
+    const all: Animated.CompositeAnimation[] = [];
 
-    const tick = (now: number) => {
-      if (now - lastRef.current >= STEP) {
-        lastRef.current = now;
-        const arr = dotsRef.current;
+    pts.current.forEach(p => {
+      const dur = () => 3500 + Math.random() * 5000;
+      const dx = (Math.random() - 0.5) * 72;
+      const dy = (Math.random() - 0.5) * 72;
 
-        for (const d of arr) {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = width;
-          if (d.x > width)  d.x = 0;
-          if (d.y < 0) d.y = height;
-          if (d.y > height) d.y = 0;
-        }
+      const mx = Animated.loop(Animated.sequence([
+        Animated.timing(p.driftX, { toValue: dx, duration: dur(), useNativeDriver: true }),
+        Animated.timing(p.driftX, { toValue: 0,  duration: dur(), useNativeDriver: true }),
+      ]));
+      const my = Animated.loop(Animated.sequence([
+        Animated.timing(p.driftY, { toValue: dy, duration: dur(), useNativeDriver: true }),
+        Animated.timing(p.driftY, { toValue: 0,  duration: dur(), useNativeDriver: true }),
+      ]));
+      const mo = Animated.loop(Animated.sequence([
+        Animated.timing(p.op, { toValue: Math.min(0.85, p.base + 0.4), duration: dur(), useNativeDriver: true }),
+        Animated.timing(p.op, { toValue: Math.max(0.04, p.base - 0.1), duration: dur(), useNativeDriver: true }),
+      ]));
 
-        const ds: DS[] = arr.map(d => ({
-          x: d.x, y: d.y, r: d.r,
-          op: Math.max(0.04, d.base + Math.sin(now * d.ps + d.po) * 0.1),
-          purple: d.purple,
-        }));
+      mx.start(); my.start(); mo.start();
+      all.push(mx, my, mo);
+    });
 
-        const ls: LS[] = [];
-        for (let i = 0; i < arr.length; i++) {
-          if (ls.length >= 55) break;
-          for (let j = i + 1; j < arr.length; j++) {
-            const dx = arr[i].x - arr[j].x;
-            const dy = arr[i].y - arr[j].y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < CONN) {
-              ls.push({
-                x1: arr[i].x, y1: arr[i].y,
-                x2: arr[j].x, y2: arr[j].y,
-                a: (1 - dist / CONN) * 0.15,
-              });
-              if (ls.length >= 55) break;
-            }
-          }
-        }
-
-        setView({ ds, ls });
-      }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-
-    // Delay start so the screen slide-in animation isn't competing with the loop
-    const tid = setTimeout(() => {
-      rafRef.current = requestAnimationFrame(tick);
-    }, 350);
-
-    return () => {
-      clearTimeout(tid);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    return () => all.forEach(a => a.stop());
   }, []);
 
   return (
     <View style={styles.root} pointerEvents="none">
-      <Svg width={width} height={height} style={StyleSheet.absoluteFillObject}>
-        {view.ls.map((l, i) => (
-          <Line
-            key={`l${i}`}
-            x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
-            stroke={`rgba(124,58,237,${l.a})`}
-            strokeWidth={0.6}
-          />
-        ))}
-        {view.ds.map((d, i) => (
-          <Circle
-            key={`c${i}`}
-            cx={d.x} cy={d.y} r={d.r}
-            fill={d.purple
-              ? `rgba(167,139,250,${d.op})`
-              : `rgba(255,255,255,${d.op})`}
-          />
-        ))}
-      </Svg>
+      {pts.current.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            styles.dot,
+            {
+              left: p.x,
+              top: p.y,
+              width: p.r * 2,
+              height: p.r * 2,
+              borderRadius: p.r,
+              backgroundColor: p.purple ? '#A78BFA' : '#CBD5E1',
+              opacity: p.op,
+              transform: [
+                { translateX: p.driftX },
+                { translateY: p.driftY },
+              ],
+            },
+          ]}
+        />
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 0,
-  },
+  root: { ...StyleSheet.absoluteFillObject },
+  dot: { position: 'absolute' },
 });

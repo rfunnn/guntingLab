@@ -1,10 +1,10 @@
-import { Audio } from 'expo-av';
-
-let clickSound: Audio.Sound | null = null;
-let swooshSound: Audio.Sound | null = null;
+let clickSound: any = null;
+let swooshSound: any = null;
 
 export async function loadSounds() {
   try {
+    // Dynamic import so a missing native module never crashes the app
+    const { Audio } = await import('expo-av');
     await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
     const [c, s] = await Promise.all([
       Audio.Sound.createAsync(require('../assets/sounds/click.wav')),
@@ -13,11 +13,11 @@ export async function loadSounds() {
     clickSound  = c.sound;
     swooshSound = s.sound;
   } catch {
-    // Sounds are non-critical — fail silently
+    // Sounds are non-critical — fail silently on Expo Go or missing native module
   }
 }
 
-async function play(sound: Audio.Sound | null) {
+async function play(sound: any) {
   if (!sound) return;
   try {
     await sound.setPositionAsync(0);

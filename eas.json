@@ -11,6 +11,10 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_BACKEND_URL": "http://143.198.94.229:8000",
+        "EXPO_PUBLIC_BARBER_NAME": "Joe's Barber"
+      },
       "android": { "buildType": "apk" }
     },
     "production": {

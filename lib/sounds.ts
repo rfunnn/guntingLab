@@ -46,22 +46,22 @@ function webClick() {
   src.start(t); src.stop(t + 0.03);
 }
 
-// Rising sci-fi "engage" sweep for the Start action.
+// Deep low-tone whoosh for the Home → Upload transition.
 function webSwoosh() {
   const c = webCtx(); if (!c) return;
   const t = c.currentTime;
-  const dur = 0.26;
+  const dur = 0.3;
   const o = c.createOscillator();
   const bp = c.createBiquadFilter();
   const g = c.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(380, t);
-  o.frequency.exponentialRampToValueAtTime(1600, t + dur);
+  o.type = 'sine';
+  o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(80, t + dur);  // downward = low tone
   bp.type = 'lowpass';
   bp.frequency.setValueAtTime(1200, t);
-  bp.frequency.exponentialRampToValueAtTime(3600, t + dur);
+  bp.frequency.exponentialRampToValueAtTime(220, t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.2, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.3, t + 0.04);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(bp); bp.connect(g); g.connect(c.destination);
   o.start(t); o.stop(t + dur + 0.02);

@@ -58,22 +58,21 @@ function makeClick() {
   return samples;
 }
 
-// ── Swoosh: rising sci-fi "confirm/engage" sweep (used on Start) ───────────────
-// Exponential pitch rise 380→1600Hz with a bright saw-ish body and bell envelope.
+// ── Swoosh: deep low-tone whoosh (used on Home → Upload) ──────────────────────
+// Downward pitch sweep 420→80Hz with a soft bell envelope for a low, heavy feel.
 function makeSwoosh() {
-  const dur = 0.26; // 260ms
+  const dur = 0.3; // 300ms
   const n   = Math.floor(SAMPLE_RATE * dur);
   const samples = new Float32Array(n);
   let phase = 0;
   for (let i = 0; i < n; i++) {
     const t   = i / SAMPLE_RATE;
     const pct = t / dur;
-    const f   = 380 * Math.pow(1600 / 380, pct);  // exponential rise
+    const f   = 420 * Math.pow(80 / 420, pct);   // exponential fall → low tone
     phase += (2 * Math.PI * f) / SAMPLE_RATE;
-    const sine = Math.sin(phase);
-    const wave = sine * 0.8 + Math.sign(sine) * 0.2; // slight digital grit
-    const env  = Math.sin(Math.PI * pct) * 0.5;      // smooth bell
-    samples[i] = wave * env;
+    const tone = Math.sin(phase);
+    const env  = Math.sin(Math.PI * pct) * 0.6;  // smooth bell
+    samples[i] = tone * env;
   }
   return samples;
 }

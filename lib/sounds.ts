@@ -1,12 +1,16 @@
+import { NativeModules } from 'react-native';
 import * as Haptics from 'expo-haptics';
+
+// expo-av is NOT bundled in Expo Go — check before touching it
+const AV_AVAILABLE = !!NativeModules.ExponentAV;
 
 let _click:  any = null;
 let _swoosh: any = null;
 
 export async function loadSounds() {
+  if (!AV_AVAILABLE) return; // Expo Go — skip, use haptics fallback
   try {
-    // Dynamic import — won't crash if expo-av native module is missing (Expo Go)
-    const { Audio } = await import('expo-av');
+    const { Audio } = require('expo-av');
     await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
     const [c, s] = await Promise.all([
       Audio.Sound.createAsync(require('../assets/sounds/click.wav')),
@@ -14,12 +18,10 @@ export async function loadSounds() {
     ]);
     _click  = c.sound;
     _swoosh = s.sound;
-  } catch {
-    // expo-av unavailable (Expo Go) — haptics used as fallback
-  }
+  } catch {}
 }
 
-async function playAv(sound: any, style: Haptics.ImpactFeedbackStyle) {
+async function playAv(sound: any) {
   if (sound) {
     try {
       await sound.setPositionAsync(0);
@@ -27,9 +29,8 @@ async function playAv(sound: any, style: Haptics.ImpactFeedbackStyle) {
       return;
     } catch {}
   }
-  // Fallback: strong haptic tap so it's clearly felt
-  Haptics.impactAsync(style).catch(() => {});
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
 }
 
-export const playClick  = () => playAv(_click,  Haptics.ImpactFeedbackStyle.Heavy);
-export const playSwoosh = () => playAv(_swoosh, Haptics.ImpactFeedbackStyle.Heavy);
+export const playClick  = () => playAv(_click);
+export const playSwoosh = () => playAv(_swoosh);

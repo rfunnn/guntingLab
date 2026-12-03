@@ -9,7 +9,7 @@ const PREF_FILE = `${FileSystem.documentDirectory}voice_pref.json`;
 // voice, so we differentiate the robot by pitch — reliable on every device.
 export const VOICE_PRESETS: Record<VoiceGender, { pitch: number; rate: number }> = {
   man:   { pitch: 0.5,  rate: 0.95 },
-  woman: { pitch: 1.2, rate: 0.95 },
+  woman: { pitch: 1.95, rate: 0.95 },
 };
 
 let _gender: VoiceGender = 'man';

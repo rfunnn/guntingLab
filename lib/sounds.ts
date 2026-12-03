@@ -1,8 +1,11 @@
-/**
- * Sound stubs — expo-av v16 requires a dev build (not Expo Go).
- * These are no-ops so the app runs in Expo Go without crashing.
- * To enable sounds: npx expo run:android  (builds a local dev APK)
- */
+import * as Haptics from 'expo-haptics';
+
 export async function loadSounds() {}
-export const playClick  = () => {};
-export const playSwoosh = () => {};
+
+export function playClick() {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+}
+
+export function playSwoosh() {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+}

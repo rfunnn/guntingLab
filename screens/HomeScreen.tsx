@@ -6,6 +6,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Speech from 'expo-speech';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { playSwoosh } from '../lib/sounds';
 import { RootStackParamList } from '../App';
 
@@ -32,9 +33,24 @@ export default function HomeScreen({ navigation }: Props) {
   const mouthH      = useRef(new Animated.Value(2)).current;
   const scanAnim    = useRef(new Animated.Value(0)).current;
 
+  const active      = useRef(true);   // false once user navigates away
+  const nextLineTid = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [lineIndex, setLineIndex]   = useState(0);
   const [caption, setCaption]       = useState('');
   const [typing, setTyping]         = useState(false);
+
+  // Stop speech immediately when screen loses focus (user navigated away)
+  useFocusEffect(
+    React.useCallback(() => {
+      active.current = true;
+      return () => {
+        active.current = false;
+        if (nextLineTid.current) clearTimeout(nextLineTid.current);
+        Speech.stop();
+      };
+    }, []),
+  );
 
   // Float
   useEffect(() => {
@@ -97,13 +113,15 @@ export default function HomeScreen({ navigation }: Props) {
     );
     talk.start();
 
-    // Speak the line in a robotic voice
+    // Speak the line in a robotic voice (only if screen is focused)
     Speech.stop();
-    Speech.speak(line, {
-      pitch: 0.75,   // lower = more robotic
-      rate:  0.88,
-      language: 'en-US',
-    });
+    if (active.current) {
+      Speech.speak(line, {
+        pitch: 0.75,
+        rate:  0.88,
+        language: 'en-US',
+      });
+    }
 
     let i = 0;
     const iv = setInterval(() => {
@@ -114,12 +132,15 @@ export default function HomeScreen({ navigation }: Props) {
         talk.stop();
         Animated.timing(mouthH, { toValue: 2, duration: 100, useNativeDriver: false }).start();
         setTyping(false);
-        setTimeout(() => setLineIndex(p => (p + 1) % LINES.length), 2400);
+        nextLineTid.current = setTimeout(() => {
+          if (active.current) setLineIndex(p => (p + 1) % LINES.length);
+        }, 2400);
       }
     }, 42);
 
     return () => {
       clearInterval(iv);
+      if (nextLineTid.current) clearTimeout(nextLineTid.current);
       talk.stop();
       Speech.stop();
     };

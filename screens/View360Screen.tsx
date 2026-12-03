@@ -195,7 +195,7 @@ export default function View360Screen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06060F' },
+  container: { flex: 1, backgroundColor: '#06060F', zIndex: 1 },
 
   slide: { width, height: PHOTO_H },
   photo: { width, height: PHOTO_H },

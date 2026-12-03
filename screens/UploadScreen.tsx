@@ -62,7 +62,7 @@ export default function UploadScreen({ navigation }: Props) {
       <LinearGradient colors={['#06060F', '#0D0620', '#06060F']} style={StyleSheet.absoluteFillObject} />
       <AnimatedBackground />
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} style={styles.scrollView}>
 
         {/* Header */}
         <View style={styles.header}>
@@ -188,6 +188,7 @@ export default function UploadScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  scrollView: { flex: 1, zIndex: 1 },
   scroll: { padding: spacing.lg, paddingBottom: 60 },
 
   header: { paddingTop: 16, marginBottom: spacing.xl },

@@ -1,7 +1,7 @@
 import React, { ElementRef, useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Image, TouchableOpacity,
-  ScrollView, Dimensions, ActivityIndicator, Alert,
+  ScrollView, Dimensions, ActivityIndicator, Alert, Platform,
 } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -77,6 +77,22 @@ export default function View360Screen({ navigation, route }: Props) {
     if (!uri) return;
 
     playClick();
+
+    // Web has no media library — trigger a browser download instead.
+    if (Platform.OS === 'web') {
+      try {
+        const a = document.createElement('a');
+        a.href = uri;
+        a.download = `${styleLabel.replace(/\s+/g, '_')}_${ANGLES[currentIndex].label}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        Alert.alert('Error', 'Could not download image.');
+      }
+      return;
+    }
+
     setSaving(true);
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();

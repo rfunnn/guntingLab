@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, InteractionManager, StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 
 const { width, height } = Dimensions.get('window');
@@ -40,58 +40,58 @@ export default function AnimatedBackground() {
   const lastRef = useRef(0);
 
   useEffect(() => {
-    // Wait for screen transition to finish before starting the loop
-    const task = InteractionManager.runAfterInteractions(() => {
-      const STEP = 40; // 25 fps
+    const STEP = 40; // 25 fps
 
-      const tick = (now: number) => {
-        if (now - lastRef.current >= STEP) {
-          lastRef.current = now;
-          const arr = dotsRef.current;
+    const tick = (now: number) => {
+      if (now - lastRef.current >= STEP) {
+        lastRef.current = now;
+        const arr = dotsRef.current;
 
-          for (const d of arr) {
-            d.x += d.vx;
-            d.y += d.vy;
-            if (d.x < 0) d.x = width;
-            if (d.x > width)  d.x = 0;
-            if (d.y < 0) d.y = height;
-            if (d.y > height) d.y = 0;
-          }
+        for (const d of arr) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0) d.x = width;
+          if (d.x > width)  d.x = 0;
+          if (d.y < 0) d.y = height;
+          if (d.y > height) d.y = 0;
+        }
 
-          const ds: DS[] = arr.map(d => ({
-            x: d.x, y: d.y, r: d.r,
-            op: Math.max(0.04, d.base + Math.sin(now * d.ps + d.po) * 0.1),
-            purple: d.purple,
-          }));
+        const ds: DS[] = arr.map(d => ({
+          x: d.x, y: d.y, r: d.r,
+          op: Math.max(0.04, d.base + Math.sin(now * d.ps + d.po) * 0.1),
+          purple: d.purple,
+        }));
 
-          const ls: LS[] = [];
-          for (let i = 0; i < arr.length; i++) {
-            if (ls.length >= 55) break;
-            for (let j = i + 1; j < arr.length; j++) {
-              const dx = arr[i].x - arr[j].x;
-              const dy = arr[i].y - arr[j].y;
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < CONN) {
-                ls.push({
-                  x1: arr[i].x, y1: arr[i].y,
-                  x2: arr[j].x, y2: arr[j].y,
-                  a: (1 - dist / CONN) * 0.15,
-                });
-                if (ls.length >= 55) break;
-              }
+        const ls: LS[] = [];
+        for (let i = 0; i < arr.length; i++) {
+          if (ls.length >= 55) break;
+          for (let j = i + 1; j < arr.length; j++) {
+            const dx = arr[i].x - arr[j].x;
+            const dy = arr[i].y - arr[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < CONN) {
+              ls.push({
+                x1: arr[i].x, y1: arr[i].y,
+                x2: arr[j].x, y2: arr[j].y,
+                a: (1 - dist / CONN) * 0.15,
+              });
+              if (ls.length >= 55) break;
             }
           }
-
-          setView({ ds, ls });
         }
-        rafRef.current = requestAnimationFrame(tick);
-      };
 
+        setView({ ds, ls });
+      }
       rafRef.current = requestAnimationFrame(tick);
-    });
+    };
+
+    // Delay start so the screen slide-in animation isn't competing with the loop
+    const tid = setTimeout(() => {
+      rafRef.current = requestAnimationFrame(tick);
+    }, 350);
 
     return () => {
-      task.cancel();
+      clearTimeout(tid);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);

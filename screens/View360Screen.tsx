@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { ElementRef, useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Image, TouchableOpacity,
   ScrollView, Dimensions, ActivityIndicator, Alert,
@@ -8,8 +8,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { colors, spacing, radius } from '../constants/theme';
-import { generate360Angle } from '../lib/gemini';
+import { swap360Angle } from '../lib/faceSwapClient';
+import AnimatedBackground from '../components/AnimatedBackground';
 import { RootStackParamList } from '../App';
+import { playClick } from '../lib/sounds';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'View360'>;
@@ -30,7 +32,7 @@ type AngleKey = typeof ANGLES[number]['key'];
 
 export default function View360Screen({ navigation, route }: Props) {
   const { imageUri, styleId, styleLabel, styleEmoji, frontImageUri } = route.params;
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ElementRef<typeof ScrollView>>(null);
   const cancelled = useRef(false);
 
   const [images, setImages] = useState<Record<AngleKey, string | null>>({
@@ -54,7 +56,7 @@ export default function View360Screen({ navigation, route }: Props) {
     await Promise.all(
       (['right', 'back', 'left'] as const).map(async (angle) => {
         try {
-          const uri = await generate360Angle(imageUri, styleId, angle);
+          const uri = await swap360Angle(imageUri, styleId, angle);
           if (!cancelled.current) {
             setImages((prev) => ({ ...prev, [angle]: uri }));
           }
@@ -74,6 +76,7 @@ export default function View360Screen({ navigation, route }: Props) {
     const uri = images[currentAngle];
     if (!uri) return;
 
+    playClick();
     setSaving(true);
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
@@ -91,6 +94,7 @@ export default function View360Screen({ navigation, route }: Props) {
   }
 
   function goToAngle(index: number) {
+    playClick();
     scrollRef.current?.scrollTo({ x: index * width, animated: true });
     setCurrentIndex(index);
   }
@@ -100,6 +104,7 @@ export default function View360Screen({ navigation, route }: Props) {
 
   return (
     <View style={styles.container}>
+      <AnimatedBackground />
       {/* Carousel */}
       <ScrollView
         ref={scrollRef}
@@ -124,7 +129,7 @@ export default function View360Screen({ navigation, route }: Props) {
                   {isLoading ? (
                     <>
                       <ActivityIndicator color={colors.accent} size="large" />
-                      <Text style={styles.loadingText}>Generating {label} view…</Text>
+                      <Text style={styles.loadingText}>Swapping {label} view…</Text>
                     </>
                   ) : (
                     <Text style={styles.failText}>Could not generate {label} view</Text>
@@ -138,7 +143,7 @@ export default function View360Screen({ navigation, route }: Props) {
 
       {/* Top bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => { playClick(); navigation.goBack(); }} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
         <View style={styles.titleWrap}>
@@ -190,79 +195,71 @@ export default function View360Screen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: '#06060F' },
 
   slide: { width, height: PHOTO_H },
   photo: { width, height: PHOTO_H },
   loadingSlide: {
-    width,
-    height: PHOTO_H,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bgCard,
-    gap: spacing.sm,
+    width, height: PHOTO_H,
+    alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(14,8,32,0.6)', gap: spacing.sm,
   },
   loadingText: { color: colors.textSubtle, fontSize: 14 },
   failText: { color: colors.error, fontSize: 14 },
 
   topBar: {
-    position: 'absolute',
-    top: 56,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+    position: 'absolute', top: 52, left: 0, right: 0,
+    flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: spacing.md,
   },
-  backBtn: { width: 70 },
-  backText: { color: '#fff', fontSize: 17, fontWeight: '600' },
-  titleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  backBtn: {
+    width: 72, height: 36,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: radius.full, borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  backText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  titleWrap: {
+    flex: 1, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 6,
+  },
   styleEmoji: { fontSize: 20 },
-  styleTitle: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  styleTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
 
   angleLabel: {
-    position: 'absolute',
-    top: PHOTO_H - 48,
-    alignSelf: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
+    position: 'absolute', top: PHOTO_H - 52, alignSelf: 'center',
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderWidth: 1, borderColor: 'rgba(124,58,237,0.3)',
+    paddingHorizontal: 16, paddingVertical: 6,
     borderRadius: radius.full,
   },
-  angleLabelText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  angleLabelText: { color: '#fff', fontWeight: '700', fontSize: 13, letterSpacing: 0.5 },
 
   dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: spacing.md,
+    flexDirection: 'row', justifyContent: 'center',
+    gap: 8, marginTop: spacing.md,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.border,
+    width: 8, height: 8, borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.15)',
   },
   dotActive: {
-    backgroundColor: colors.accent,
-    width: 22,
-    borderRadius: 4,
+    backgroundColor: colors.accent, width: 24, borderRadius: 4,
   },
 
   swipeHint: {
-    color: colors.textMuted,
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: spacing.xs,
+    color: colors.textMuted, fontSize: 12,
+    textAlign: 'center', marginTop: spacing.xs,
+    letterSpacing: 0.3,
   },
 
   saveBtn: {
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
+    marginHorizontal: spacing.lg, marginTop: spacing.sm,
+    borderRadius: radius.lg, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(124,58,237,0.3)',
   },
-  saveBtnDisabled: { opacity: 0.4 },
-  saveGradient: { paddingVertical: spacing.md, alignItems: 'center' },
-  saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  saveBtnDisabled: { opacity: 0.35 },
+  saveGradient: { paddingVertical: 16, alignItems: 'center' },
+  saveText: { color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: 0.3 },
 });

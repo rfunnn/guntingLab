@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaircutAI — System Documentation</title>
+  <style>
+    /* ── Reset & tokens ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0A0A0F;
+      --bg-card:     #14141C;
+      --bg-alt:      #1C1C28;
+      --border:      #2A2A3C;
+      --accent:      #7C3AED;
+      --accent-light:#A78BFA;
+      --accent-glow: rgba(124,58,237,0.18);
+      --success:     #10B981;
+      --warning:     #F59E0B;
+      --error:       #EF4444;
+      --info:        #3B82F6;
+      --text:        #F5F5FF;
+      --text-subtle: #9494B0;
+      --text-muted:  #6B6B88;
+      --code-bg:     #0D0D16;
+      --sidebar-w:   260px;
+      --nav-h:       60px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* ── Top nav ─────────────────────────────────────────────────────────────── */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      z-index: 100;
+    }
+    .topnav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 18px; color: var(--text);
+      text-decoration: none;
+    }
+    .topnav-logo span.pill {
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: var(--accent-light);
+      font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .topnav-links {
+      margin-left: auto;
+      display: flex; gap: 24px; list-style: none;
+    }
+    .topnav-links a {
+      color: var(--text-subtle); text-decoration: none; font-size: 13px;
+      transition: color .2s;
+    }
+    .topnav-links a:hover { color: var(--text); }
+
+    /* ── Layout ──────────────────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      padding-top: var(--nav-h);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      top: var(--nav-h); left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 90;
+    }
+    .sidebar-section {
+      padding: 0 20px;
+      margin-bottom: 24px;
+    }
+    .sidebar-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 8px; padding: 0 4px;
+    }
+    .sidebar a {
+      display: block; padding: 6px 10px; border-radius: 6px;
+      color: var(--text-subtle); text-decoration: none; font-size: 13.5px;
+      transition: background .15s, color .15s;
+    }
+    .sidebar a:hover { background: var(--bg-alt); color: var(--text); }
+    .sidebar a.active { background: var(--accent-glow); color: var(--accent-light); }
+
+    /* ── Main content ────────────────────────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 48px 56px 96px;
+      max-width: 900px;
+    }
+
+    /* ── Typography ──────────────────────────────────────────────────────────── */
+    h1 { font-size: 42px; font-weight: 800; letter-spacing: -1px; line-height: 1.15; margin-bottom: 16px; }
+    h2 { font-size: 26px; font-weight: 700; margin: 56px 0 16px; color: var(--text);
+         padding-top: 56px; border-top: 1px solid var(--border); }
+    h2:first-of-type { border-top: none; padding-top: 0; }
+    h3 { font-size: 17px; font-weight: 700; margin: 28px 0 10px; color: var(--accent-light); }
+    p  { color: var(--text-subtle); margin-bottom: 14px; }
+    strong { color: var(--text); font-weight: 600; }
+    ul, ol { color: var(--text-subtle); padding-left: 20px; margin-bottom: 14px; }
+    li { margin-bottom: 6px; }
+    a  { color: var(--accent-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Hero ────────────────────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      padding: 48px 0 40px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: var(--accent-light);
+      font-size: 12px; font-weight: 600; padding: 4px 12px;
+      border-radius: 999px; margin-bottom: 20px;
+    }
+    .hero p { font-size: 17px; max-width: 600px; }
+
+    .stat-row {
+      display: flex; gap: 16px; flex-wrap: wrap; margin: 28px 0;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-width: 120px;
+    }
+    .stat-num  { font-size: 28px; font-weight: 800; color: var(--accent-light); }
+    .stat-label{ font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Flow diagram ────────────────────────────────────────────────────────── */
+    .flow {
+      display: flex; flex-direction: column; gap: 0;
+      margin: 24px 0;
+    }
+    .flow-row {
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .flow-spine {
+      display: flex; flex-direction: column; align-items: center;
+      width: 36px; flex-shrink: 0;
+    }
+    .flow-dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff;
+      flex-shrink: 0; z-index: 1;
+    }
+    .flow-dot.gray { background: var(--bg-alt); border: 2px solid var(--border); color: var(--text-muted); }
+    .flow-line {
+      width: 2px; flex: 1; min-height: 32px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      margin-top: 2px;
+    }
+    .flow-line.none { background: transparent; }
+    .flow-body {
+      flex: 1; padding-bottom: 32px;
+    }
+    .flow-title { font-weight: 700; color: var(--text); font-size: 15px; margin-bottom: 4px; margin-top: 4px; }
+    .flow-desc  { color: var(--text-subtle); font-size: 13.5px; }
+    .flow-tag {
+      display: inline-block;
+      background: var(--bg-alt); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 4px; margin-top: 6px;
+    }
+    .flow-tag.green  { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.3); color: var(--success); }
+    .flow-tag.purple { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-light); }
+    .flow-tag.blue   { background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.3); color: var(--info); }
+
+    /* ── Architecture diagram ────────────────────────────────────────────────── */
+    .arch {
+      display: grid; gap: 16px; margin: 24px 0;
+    }
+    .arch-phase {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px;
+      position: relative; overflow: hidden;
+    }
+    .arch-phase::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .arch-phase.phase-one::before  { background: linear-gradient(to right, var(--accent), transparent); }
+    .arch-phase.phase-two::before  { background: linear-gradient(to right, var(--success), transparent); }
+    .arch-phase-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .phase-one .arch-phase-label  { color: var(--accent-light); }
+    .phase-two .arch-phase-label  { color: var(--success); }
+    .arch-phase h3 { font-size: 16px; margin: 0 0 8px; color: var(--text); }
+    .arch-phase p  { font-size: 13.5px; margin: 0; }
+
+    .arch-chain {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 0;
+      margin: 16px 0 4px;
+    }
+    .arch-node {
+      background: var(--bg-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 14px;
+      font-size: 12.5px; font-weight: 600; color: var(--text);
+      white-space: nowrap;
+    }
+    .arch-node.accent { border-color: var(--accent); color: var(--accent-light); background: var(--accent-glow); }
+    .arch-node.green  { border-color: rgba(16,185,129,.4); color: var(--success); background: rgba(16,185,129,.1); }
+    .arch-node.blue   { border-color: rgba(59,130,246,.4); color: var(--info); background: rgba(59,130,246,.1); }
+    .arch-arrow {
+      color: var(--text-muted); font-size: 16px; padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    /* ── Code block ──────────────────────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px;
+      overflow-x: auto; margin: 14px 0;
+      font-size: 13px; line-height: 1.6;
+    }
+    code {
+      font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, monospace;
+      color: var(--accent-light); font-size: 13px;
+    }
+    p code, li code {
+      background: var(--bg-alt); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 4px; font-size: 12.5px;
+    }
+    .comment  { color: var(--text-muted); }
+    .kw       { color: #f97316; }
+    .str      { color: #34d399; }
+    .fn       { color: #60a5fa; }
+    .num      { color: #fbbf24; }
+
+    /* ── API table ───────────────────────────────────────────────────────────── */
+    .api-endpoint {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; margin: 16px 0; overflow: hidden;
+    }
+    .api-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      background: var(--bg-alt);
+    }
+    .method {
+      font-size: 11px; font-weight: 800; letter-spacing: .5px;
+      padding: 3px 9px; border-radius: 5px;
+    }
+    .method.get  { background: rgba(16,185,129,.15); color: var(--success); }
+    .method.post { background: rgba(59,130,246,.15); color: var(--info); }
+    .api-path   { font-family: monospace; font-size: 14px; color: var(--text); font-weight: 600; }
+    .api-desc   { margin-left: auto; font-size: 13px; color: var(--text-muted); }
+    .api-body   { padding: 14px 18px; }
+    .api-body p { font-size: 13.5px; margin-bottom: 10px; }
+
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13.5px;
+      margin: 12px 0;
+    }
+    th {
+      text-align: left; padding: 8px 12px;
+      background: var(--bg-alt); color: var(--text-subtle);
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      color: var(--text-subtle); vertical-align: top;
+    }
+    td:first-child { color: var(--text); font-family: monospace; font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── Callout boxes ───────────────────────────────────────────────────────── */
+    .callout {
+      border-radius: 10px; padding: 14px 18px;
+      margin: 16px 0; display: flex; gap: 12px;
+      font-size: 13.5px;
+    }
+    .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { color: var(--text-subtle); }
+    .callout-body strong { color: var(--text); }
+    .callout.tip    { background: rgba(16,185,129,.08);  border: 1px solid rgba(16,185,129,.25); }
+    .callout.warn   { background: rgba(245,158,11,.08);  border: 1px solid rgba(245,158,11,.25); }
+    .callout.info   { background: rgba(59,130,246,.08);  border: 1px solid rgba(59,130,246,.25); }
+    .callout.purple { background: var(--accent-glow);    border: 1px solid rgba(124,58,237,.4); }
+
+    /* ── Cost table ──────────────────────────────────────────────────────────── */
+    .cost-compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;
+    }
+    .cost-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .cost-card.new { border-color: rgba(16,185,129,.35); }
+    .cost-card-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .8px;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .cost-card.new .cost-card-label { color: var(--success); }
+    .cost-num {
+      font-size: 32px; font-weight: 800; color: var(--error);
+    }
+    .cost-card.new .cost-num { color: var(--success); }
+    .cost-breakdown { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .cost-row { display: flex; justify-content: space-between; font-size: 13px; }
+    .cost-row span:first-child { color: var(--text-subtle); }
+    .cost-row span:last-child  { color: var(--text); font-weight: 600; }
+
+    /* ── File tree ───────────────────────────────────────────────────────────── */
+    .tree {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px;
+      font-family: monospace; font-size: 13px; line-height: 1.8;
+      color: var(--text-subtle); margin: 14px 0;
+    }
+    .tree .dir  { color: var(--accent-light); font-weight: 600; }
+    .tree .new  { color: var(--success); }
+    .tree .dim  { color: var(--text-muted); }
+
+    /* ── Steps ───────────────────────────────────────────────────────────────── */
+    .steps { counter-reset: step; display: flex; flex-direction: column; gap: 0; margin: 20px 0; }
+    .step {
+      display: flex; gap: 16px; padding-bottom: 28px;
+      position: relative;
+    }
+    .step::after {
+      content: '';
+      position: absolute; left: 15px; top: 36px; bottom: 0;
+      width: 2px; background: var(--border);
+    }
+    .step:last-child::after { display: none; }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; z-index: 1;
+    }
+    .step-body { flex: 1; padding-top: 4px; }
+    .step-title { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .step-body p { font-size: 13.5px; margin: 0; }
+
+    /* ── Category grid ───────────────────────────────────────────────────────── */
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px; margin: 16px 0;
+    }
+    .cat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .cat-name  { font-weight: 700; font-size: 13px; color: var(--accent-light); margin-bottom: 2px; }
+    .cat-count { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Roadmap ─────────────────────────────────────────────────────────────── */
+    .roadmap { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+    .road-phase {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .road-phase.done { border-color: rgba(16,185,129,.3); }
+    .road-badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+    .road-badge.done    { background: rgba(16,185,129,.15); color: var(--success); }
+    .road-badge.active  { background: var(--accent-glow); color: var(--accent-light); border: 1px solid var(--accent); }
+    .road-badge.pending { background: var(--bg-alt); color: var(--text-muted); }
+    .road-title { font-weight: 700; color: var(--text); margin-bottom: 4px; font-size: 15px; }
+    .road-items { font-size: 13px; color: var(--text-subtle); }
+    .road-items li { margin-bottom: 3px; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 32px 24px 80px; }
+      .cost-compare { grid-template-columns: 1fr; }
+      .topnav-links { display: none; }
+      .cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Top nav ──────────────────────────────────────────────────────────────── -->
+<nav class="topnav">
+  <a class="topnav-logo" href="#overview">
+    ✂️ HaircutAI
+    <span class="pill">v2.0</span>
+  </a>
+  <ul class="topnav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#flow">App Flow</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#setup">Setup</a></li>
+    <li><a href="#cost">Cost</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- ── Layout ───────────────────────────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- ── Sidebar ────────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Introduction</div>
+      <a href="#overview">Overview</a>
+      <a href="#hairstyles">Hairstyle Library</a>
+      <a href="#tech-stack">Tech Stack</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">System</div>
+      <a href="#flow">App Flow</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#file-structure">File Structure</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Backend</div>
+      <a href="#face-swap-engine">Face Swap Engine</a>
+      <a href="#api">API Reference</a>
+      <a href="#templates">Template Generation</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Mobile App</div>
+      <a href="#screens">Screens</a>
+      <a href="#client">API Client</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Operations</div>
+      <a href="#setup">Setup Guide</a>
+      <a href="#cost">Cost Analysis</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+  </aside>
+
+  <!-- ── Main ───────────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ── Overview ─────────────────────────────────────────────────────────── -->
+    <section id="overview">
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-badge">✨ AI-Powered Hairstyle Preview</div>
+        <h1>HaircutAI<br>System Documentation</h1>
+        <p>A React Native (Expo) app that lets users preview men's hairstyles on their own face.
+           Upload a selfie, tap any style, and see a photorealistic result — including 360° angles.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-num">77</div>
+          <div class="stat-label">Hairstyles</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label">View Angles</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">~$0.015</div>
+          <div class="stat-label">Cost per Session</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">30×</div>
+          <div class="stat-label">Cheaper than Gemini-only</div>
+        </div>
+      </div>
+
+      <div class="callout purple">
+        <div class="callout-icon">⚡</div>
+        <div class="callout-body">
+          <strong>Architecture:</strong> Hairstyle templates are pre-generated once using Gemini AI
+          with a neutral dummy face. For each new user, only a fast face-swap is needed —
+          replacing the user's face into the template. This cuts cost from ~$0.47 to ~$0.015 per session.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Hairstyle Library ─────────────────────────────────────────────────── -->
+    <section id="hairstyles">
+      <h2>Hairstyle Library</h2>
+      <p>All 77 hairstyles are defined in <code>constants/hairstyles.ts</code> and grouped into 12 categories.
+         Each has an ID, display label, emoji, description, and category — plus a detailed AI prompt in
+         <code>lib/gemini.ts</code> used during template generation.</p>
+
+      <div class="cat-grid">
+        <div class="cat-card"><div class="cat-name">Ultra Short</div><div class="cat-count">4 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Short Classic</div><div class="cat-count">6 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Fades</div><div class="cat-count">9 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Classic Styled</div><div class="cat-count">7 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Medium Length</div><div class="cat-count">11 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Undercut</div><div class="cat-count">4 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Long Hair</div><div class="cat-count">6 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Curly &amp; Textured</div><div class="cat-count">10 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Braids &amp; Locs</div><div class="cat-count">8 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Mohawk &amp; Punk</div><div class="cat-count">4 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Spiky</div><div class="cat-count">2 styles</div></div>
+        <div class="cat-card"><div class="cat-name">Cultural &amp; Specialty</div><div class="cat-count">6 styles</div></div>
+      </div>
+    </section>
+
+    <!-- ── Tech Stack ────────────────────────────────────────────────────────── -->
+    <section id="tech-stack">
+      <h2>Tech Stack</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile Framework</td><td>React Native + Expo SDK 58</td><td>Cross-platform iOS/Android app</td></tr>
+          <tr><td>Language</td><td>TypeScript</td><td>Type safety throughout</td></tr>
+          <tr><td>Navigation</td><td>React Navigation v7</td><td>Native stack navigator</td></tr>
+          <tr><td>AI — Template Gen</td><td>Google Gemini <code>nano-banana-2.1</code></td><td>One-time: generate 77 hairstyle templates</td></tr>
+          <tr><td>Face Swap Engine</td><td>InsightFace + inswapper_128</td><td>Per-user: swap selfie onto template</td></tr>
+          <tr><td>Backend API</td><td>Python FastAPI + Uvicorn</td><td>Hosts face swap, serves results</td></tr>
+          <tr><td>Image Picker</td><td>expo-image-picker</td><td>Camera &amp; gallery access</td></tr>
+          <tr><td>File System</td><td>expo-file-system</td><td>Cache generated images locally</td></tr>
+          <tr><td>Media Save</td><td>expo-media-library</td><td>Save images to camera roll</td></tr>
+          <tr><td>Gradients</td><td>expo-linear-gradient</td><td>UI decorative elements</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── App Flow ──────────────────────────────────────────────────────────── -->
+    <section id="flow">
+      <h2>App Flow</h2>
+      <p>The user journey spans 4 screens. All navigation is handled by React Navigation's native stack.</p>
+
+      <div class="flow">
+        <div class="flow-row">
+          <div class="flow-spine">
+            <div class="flow-dot">1</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <div class="flow-title">HomeScreen</div>
+            <div class="flow-desc">Landing page. Describes the app, shows feature highlights. Single CTA button navigates to Upload.</div>
+            <span class="flow-tag">screens/HomeScreen.tsx</span>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-spine">
+            <div class="flow-dot">2</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <div class="flow-title">UploadScreen</div>
+            <div class="flow-desc">User takes a selfie (front camera, 1:1 crop enforced) or picks from gallery.
+              After confirming, navigates to Gallery, passing the image URI.</div>
+            <span class="flow-tag">screens/UploadScreen.tsx</span>
+            <span class="flow-tag blue">expo-image-picker</span>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-spine">
+            <div class="flow-dot">3</div>
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-body">
+            <div class="flow-title">GalleryScreen</div>
+            <div class="flow-desc">Shows all 77 styles across 12 categories in a 2-column sectioned grid.
+              On mount, 6 face-swap workers run in parallel — cards reveal as each finishes.
+              Tapping an idle or error card jumps it to the front of the queue immediately.
+              Completed cards navigate to View360. Results are cached on-device so returning
+              users load instantly with no new API calls.</div>
+            <span class="flow-tag">screens/GalleryScreen.tsx</span>
+            <span class="flow-tag purple">6 parallel workers</span>
+            <span class="flow-tag green">on-device cache</span>
+            <span class="flow-tag blue">POST /swap/{style_id}</span>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-spine">
+            <div class="flow-dot">4</div>
+            <div class="flow-line none"></div>
+          </div>
+          <div class="flow-body">
+            <div class="flow-title">View360Screen</div>
+            <div class="flow-desc">The front view is shown immediately (already generated from Gallery).
+              Right, back, and left angle face-swaps are triggered in parallel.
+              Swipeable carousel with dot indicators. Any angle can be saved to the camera roll.</div>
+            <span class="flow-tag">screens/View360Screen.tsx</span>
+            <span class="flow-tag green">3 parallel angle requests</span>
+            <span class="flow-tag blue">expo-media-library save</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">ℹ️</div>
+        <div class="callout-body">
+          <strong>Back-angle behaviour:</strong> The back template has no visible face, so InsightFace
+          finds no face to swap onto. The backend detects this and returns the template as-is —
+          which is correct, since you can't see the face from behind anyway.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Architecture ──────────────────────────────────────────────────────── -->
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <p>The system is split into two distinct phases: a one-time template generation and a
+         per-user face-swap pipeline.</p>
+
+      <div class="arch">
+        <div class="arch-phase phase-one">
+          <div class="arch-phase-label">Phase A — One-time Setup</div>
+          <h3>Template Generation</h3>
+          <p>Run once to create the library of 308 template images (77 styles × 4 angles).
+             These are stored on disk and served by the backend. Never re-runs for new users.</p>
+          <div class="arch-chain">
+            <div class="arch-node accent">generate_templates.py</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node accent">Gemini nano-banana-2.1</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node">308 JPEG templates</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node green">backend/templates/</div>
+          </div>
+          <p style="margin-top:10px; font-size:13px;">
+            Cost: ~$2.60 total for all 308 images. Done once forever.
+          </p>
+        </div>
+
+        <div class="arch-phase phase-two">
+          <div class="arch-phase-label">Phase B — Per User (every session)</div>
+          <h3>Face Swap Pipeline</h3>
+          <p>When a user taps a style card, their selfie is sent to the backend along with the
+             style ID. InsightFace detects the face in the selfie, finds the face in the template,
+             and blends them together using the inswapper_128 ONNX model.</p>
+          <div class="arch-chain">
+            <div class="arch-node blue">Mobile App</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node blue">selfie (base64)</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node green">FastAPI /swap</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node green">InsightFace swap</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node blue">result (base64)</div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node blue">cached JPEG</div>
+          </div>
+          <p style="margin-top:10px; font-size:13px;">
+            Cost: ~$0.012 per gallery (8 swaps on-demand) + ~$0.003 per 360° view.
+          </p>
+        </div>
+      </div>
+
+      <h3>Data Flow Diagram</h3>
+      <pre><code><span class="comment">┌─────────────────────────────────────────────────────────────────┐
+│                        MOBILE APP (Expo)                        │
+│                                                                 │
+│  HomeScreen → UploadScreen → GalleryScreen → View360Screen     │
+│                   │               │               │             │
+│                selfie URI    swapFace()      swap360Angle()     │
+└───────────────────┼───────────────┼───────────────┼─────────────┘
+                    │               │               │
+                    └───────────────┴───────────────┘
+                                    │
+                           POST /swap/{styleId}
+                           body: { image: base64 }
+                                    │
+┌───────────────────────────────────▼─────────────────────────────┐
+│                      FASTAPI BACKEND                            │
+│                                                                 │
+│  main.py                                                        │
+│    ├── decode base64 selfie → numpy array                       │
+│    ├── load template from disk (templates/{angle}/{id}.jpg)     │
+│    └── face_swap.py                                             │
+│           ├── insightface FaceAnalysis → detect faces           │
+│           ├── select largest source face from selfie            │
+│           ├── inswapper_128.onnx → blend face into template     │
+│           └── return swapped numpy array                        │
+│    └── encode result → base64 JPEG → JSON response             │
+└─────────────────────────────────────────────────────────────────┘
+                                    │
+                        { image: "base64..." }
+                                    │
+                    ┌───────────────▼───────────────┐
+                    │  FileSystem.writeAsStringAsync │
+                    │  → cache/{styleId}_{ts}.jpg   │
+                    │  → displayed in Image component│
+                    └───────────────────────────────┘</span></code></pre>
+    </section>
+
+    <!-- ── File Structure ───────────────────────────────────────────────────── -->
+    <section id="file-structure">
+      <h2>File Structure</h2>
+      <div class="tree">
+<span class="dir">haircut-ai/</span>
+├── <span class="dir">backend/</span>                      <span class="dim"># Python FastAPI server</span>
+│   ├── <span class="new">main.py</span>                   <span class="dim"># API endpoints: /swap, /swap-batch, /templates</span>
+│   ├── <span class="new">face_swap.py</span>              <span class="dim"># InsightFace wrapper (lazy-loaded models)</span>
+│   ├── <span class="new">requirements.txt</span>          <span class="dim"># fastapi, insightface, onnxruntime, opencv</span>
+│   ├── <span class="new">.env.example</span>              <span class="dim"># TEMPLATES_DIR</span>
+│   └── <span class="new">templates/</span>                <span class="dim"># Pre-generated images (populated by script)</span>
+│       ├── front/   {style_id}.jpg
+│       ├── right/   {style_id}.jpg
+│       ├── back/    {style_id}.jpg
+│       └── left/    {style_id}.jpg
+│
+├── <span class="dir">scripts/</span>
+│   ├── <span class="new">generate_templates.py</span>     <span class="dim"># One-time: call Gemini → save 308 templates</span>
+│   └── <span class="new">requirements.txt</span>          <span class="dim"># requests</span>
+│
+├── <span class="dir">lib/</span>
+│   ├── <span class="new">faceSwapClient.ts</span>         <span class="dim"># HTTP client: swapFace() / swap360Angle()</span>
+│   ├── gemini.ts                 <span class="dim"># Gemini API (kept — used by template script)</span>
+│   └── imageUtils.ts
+│
+├── <span class="dir">screens/</span>
+│   ├── HomeScreen.tsx
+│   ├── UploadScreen.tsx
+│   ├── GalleryScreen.tsx         <span class="dim"># On-demand, calls swapFace()</span>
+│   └── View360Screen.tsx         <span class="dim"># Parallel angles, calls swap360Angle()</span>
+│
+├── <span class="dir">constants/</span>
+│   ├── hairstyles.ts             <span class="dim"># 77 styles, 12 categories</span>
+│   └── theme.ts
+│
+├── App.tsx                       <span class="dim"># Navigation stack</span>
+├── .env                          <span class="dim"># EXPO_PUBLIC_BACKEND_URL + GEMINI key</span>
+└── .env.example</div>
+    </section>
+
+    <!-- ── Face Swap Engine ──────────────────────────────────────────────────── -->
+    <section id="face-swap-engine">
+      <h2>Face Swap Engine</h2>
+      <p>The backend uses <strong>InsightFace</strong> — the same open-source library that underpins
+         many popular face-swap tools including FaceFusion and roop. The core model is
+         <code>inswapper_128.onnx</code>, downloaded automatically on first run.</p>
+
+      <h3>How InsightFace works</h3>
+      <ol>
+        <li><strong>Face Detection &amp; Analysis</strong> — The <code>buffalo_l</code> model detects
+            all faces in the selfie and in the template, extracting landmarks and embeddings.</li>
+        <li><strong>Face Selection</strong> — The largest face in the selfie is chosen as the source.</li>
+        <li><strong>Inswapper</strong> — The <code>inswapper_128</code> ONNX model blends the source
+            face identity onto each detected face in the template, preserving lighting and expression
+            from the template.</li>
+        <li><strong>Paste Back</strong> — The swapped region is composited back into the full template
+            image using affine transforms and seamless blending.</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-body">
+          <strong>Manual model download required:</strong> <code>buffalo_l</code> downloads
+          automatically, but <code>inswapper_128.onnx</code> must be downloaded manually
+          and placed at <code>~/.insightface/models/inswapper_128/inswapper_128.onnx</code>.<br><br>
+          Download from the InsightFace GitHub releases page (v0.7 tag).
+          This is a one-time ~500 MB download; subsequent starts are instant.
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚖️</div>
+        <div class="callout-body">
+          <strong>Licensing:</strong> <code>inswapper_128.onnx</code> weights are restricted to
+          <strong>non-commercial / academic use only</strong>. For a revenue-generating app
+          (e.g. barbershop SaaS), you must obtain a commercial licence from InsightFace or
+          use an alternative model with a permissive licence.
+        </div>
+      </div>
+
+      <h3>GPU vs CPU</h3>
+      <table>
+        <thead><tr><th>Environment</th><th>ONNX Provider</th><th>Swap speed</th><th>requirement</th></tr></thead>
+        <tbody>
+          <tr><td>NVIDIA GPU (CUDA)</td><td>CUDAExecutionProvider</td><td>~0.3–0.8s / swap</td><td>onnxruntime-gpu</td></tr>
+          <tr><td>CPU only</td><td>CPUExecutionProvider</td><td>~3–8s / swap</td><td>onnxruntime</td></tr>
+          <tr><td>Apple Silicon (MPS)</td><td>CoreMLExecutionProvider</td><td>~1–2s / swap</td><td>onnxruntime-coreml</td></tr>
+        </tbody>
+      </table>
+      <p>The backend auto-selects CUDA if available, falls back to CPU. Replace
+         <code>onnxruntime</code> with <code>onnxruntime-gpu</code> in
+         <code>backend/requirements.txt</code> for GPU support.</p>
+    </section>
+
+    <!-- ── API Reference ────────────────────────────────────────────────────── -->
+    <section id="api">
+      <h2>API Reference</h2>
+      <p>Base URL: <code>http://localhost:8000</code> (or your deployed server URL set in
+         <code>EXPO_PUBLIC_BACKEND_URL</code>). Interactive docs available at <code>/docs</code>.</p>
+
+      <!-- GET /health -->
+      <div class="api-endpoint">
+        <div class="api-header">
+          <span class="method get">GET</span>
+          <span class="api-path">/health</span>
+          <span class="api-desc">Server health check</span>
+        </div>
+        <div class="api-body">
+          <p>Returns <code>200 OK</code> when the server is running.</p>
+          <pre><code><span class="comment">// Response</span>
+{ <span class="str">"status"</span>: <span class="str">"ok"</span> }</code></pre>
+        </div>
+      </div>
+
+      <!-- GET /templates -->
+      <div class="api-endpoint">
+        <div class="api-header">
+          <span class="method get">GET</span>
+          <span class="api-path">/templates</span>
+          <span class="api-desc">List available template images</span>
+        </div>
+        <div class="api-body">
+          <p>Returns which style IDs have templates available for each angle.
+             Useful for checking how many templates have been generated.</p>
+          <pre><code><span class="comment">// Response</span>
+{
+  <span class="str">"angles"</span>: {
+    <span class="str">"front"</span>: [<span class="str">"buzz_cut"</span>, <span class="str">"crew_cut"</span>, ...],  <span class="comment">// 77 when complete</span>
+    <span class="str">"right"</span>: [...],
+    <span class="str">"back"</span>:  [...],
+    <span class="str">"left"</span>:  [...]
+  },
+  <span class="str">"total"</span>: <span class="num">308</span>
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- POST /swap/{style_id} -->
+      <div class="api-endpoint">
+        <div class="api-header">
+          <span class="method post">POST</span>
+          <span class="api-path">/swap/{style_id}</span>
+          <span class="api-desc">Swap face onto a single template</span>
+        </div>
+        <div class="api-body">
+          <p>The main endpoint. Sends the user's selfie as base64, receives the face-swapped
+             result as base64. Used by both the gallery (front) and 360° view (all angles).</p>
+
+          <h3>Query parameters</h3>
+          <table>
+            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Values</th></tr></thead>
+            <tbody>
+              <tr><td>angle</td><td>string</td><td>front</td><td>front · right · back · left</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Request body</h3>
+          <pre><code>{
+  <span class="str">"image"</span>:     <span class="str">"&lt;base64-encoded JPEG&gt;"</span>,
+  <span class="str">"mime_type"</span>: <span class="str">"image/jpeg"</span>          <span class="comment">// optional, default</span>
+}</code></pre>
+
+          <h3>Response</h3>
+          <pre><code><span class="comment">// 200 OK</span>
+{
+  <span class="str">"image"</span>:    <span class="str">"&lt;base64-encoded JPEG result&gt;"</span>,
+  <span class="str">"style_id"</span>: <span class="str">"buzz_cut"</span>,
+  <span class="str">"angle"</span>:    <span class="str">"front"</span>
+}
+
+<span class="comment">// 404 — template not generated yet</span>
+{ <span class="str">"detail"</span>: <span class="str">"Template not found: buzz_cut/front. Run generate_templates.py first."</span> }
+
+<span class="comment">// 422 — no face detected in selfie</span>
+{ <span class="str">"detail"</span>: <span class="str">"No face detected in the selfie. Use a clearer front-facing photo."</span> }</code></pre>
+        </div>
+      </div>
+
+      <!-- POST /swap-batch -->
+      <div class="api-endpoint">
+        <div class="api-header">
+          <span class="method post">POST</span>
+          <span class="api-path">/swap-batch</span>
+          <span class="api-desc">Swap face onto multiple templates in one request</span>
+        </div>
+        <div class="api-body">
+          <p>Processes multiple style IDs in a single round-trip. Useful for pre-loading a whole
+             category or the full gallery at once.</p>
+
+          <h3>Request body</h3>
+          <pre><code>{
+  <span class="str">"image"</span>:     <span class="str">"&lt;base64-encoded JPEG&gt;"</span>,
+  <span class="str">"style_ids"</span>: [<span class="str">"buzz_cut"</span>, <span class="str">"crew_cut"</span>, <span class="str">"pompadour"</span>],
+  <span class="str">"angle"</span>:     <span class="str">"front"</span>
+}</code></pre>
+
+          <h3>Response</h3>
+          <pre><code>{
+  <span class="str">"results"</span>: {
+    <span class="str">"buzz_cut"</span>:  <span class="str">"&lt;base64&gt;"</span>,
+    <span class="str">"pompadour"</span>: <span class="str">"&lt;base64&gt;"</span>
+  },
+  <span class="str">"errors"</span>: {
+    <span class="str">"crew_cut"</span>: <span class="str">"Template not found (crew_cut/front)"</span>
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Template Generation ───────────────────────────────────────────────── -->
+    <section id="templates">
+      <h2>Template Generation</h2>
+      <p><code>scripts/generate_templates.py</code> is a one-time Python script that calls Gemini
+         to build the template library. It is <strong>safe to re-run</strong> — already-saved files
+         are skipped automatically.</p>
+
+      <h3>Usage</h3>
+      <pre><code><span class="comment"># Quickest start — Gemini generates a neutral dummy face</span>
+python scripts/generate_templates.py --key YOUR_GEMINI_KEY --angles front
+
+<span class="comment"># Better quality — provide a neutral model face photo</span>
+python scripts/generate_templates.py \
+  --key YOUR_GEMINI_KEY \
+  --model-photo path/to/neutral_face.jpg \
+  --angles front
+
+<span class="comment"># Full 360° support (all 4 angles)</span>
+python scripts/generate_templates.py \
+  --key YOUR_GEMINI_KEY \
+  --model-photo face.jpg \
+  --angles front,right,back,left
+
+<span class="comment"># Regenerate only specific styles</span>
+python scripts/generate_templates.py \
+  --key YOUR_GEMINI_KEY \
+  --styles buzz_cut,pompadour,undercut
+
+<span class="comment"># Custom output directory</span>
+python scripts/generate_templates.py \
+  --key YOUR_GEMINI_KEY \
+  --output-dir /mnt/storage/templates</code></pre>
+
+      <h3>Arguments</h3>
+      <table>
+        <thead><tr><th>Argument</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>--key</td><td><em>$GEMINI_KEY env</em></td><td>Gemini API key (required)</td></tr>
+          <tr><td>--model-photo</td><td><em>none</em></td><td>Path to a model face photo. If omitted, Gemini generates a neutral dummy face.</td></tr>
+          <tr><td>--angles</td><td>front</td><td>Comma-separated list: front, right, back, left</td></tr>
+          <tr><td>--styles</td><td><em>all 77</em></td><td>Comma-separated style IDs to generate</td></tr>
+          <tr><td>--output-dir</td><td>../backend/templates</td><td>Root directory for output images</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout tip">
+        <div class="callout-icon">💡</div>
+        <div class="callout-body">
+          <strong>Tip:</strong> For best face-swap quality, use a photo of a bald or very
+          short-haired neutral-looking person as your <code>--model-photo</code>. This gives
+          InsightFace a clear, unobstructed face region to target during the swap.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Screens ───────────────────────────────────────────────────────────── -->
+    <section id="screens">
+      <h2>Screens</h2>
+
+      <h3>HomeScreen</h3>
+      <p>Landing page with gradient background, feature highlights, and a CTA button.
+         All copy reflects the current hairstyle count (77+).</p>
+
+      <h3>UploadScreen</h3>
+      <p>Two options: take a selfie (front camera, 1:1 crop) or pick from gallery (1:1 crop enforced).
+         Photo preview with remove button. Navigates to Gallery on confirm.</p>
+
+      <h3>GalleryScreen</h3>
+      <p>Shows all 77 styles as a 2-column grid sectioned by category.
+         Each card starts in one of four states:</p>
+      <table>
+        <thead><tr><th>State</th><th>Visual</th><th>Action on tap</th></tr></thead>
+        <tbody>
+          <tr><td>idle</td><td>Emoji + label + "Tap to generate"</td><td>Sends swap request to backend</td></tr>
+          <tr><td>loading</td><td>Spinner</td><td>No-op while request is in-flight</td></tr>
+          <tr><td>done</td><td>Generated image + "Tap for 360°"</td><td>Navigates to View360Screen</td></tr>
+          <tr><td>error</td><td>"Failed — tap to retry"</td><td>Retries the swap request</td></tr>
+        </tbody>
+      </table>
+
+      <h3>View360Screen</h3>
+      <p>Full-screen horizontal swipe carousel across 4 angles.
+         The front view is shown immediately (already generated in Gallery).
+         Right, back, and left views are requested in parallel on mount.
+         Dot indicators are tappable for direct angle navigation.
+         The Save button uses <code>expo-media-library</code> to save the current angle to the camera roll.</p>
+    </section>
+
+    <!-- ── API Client ────────────────────────────────────────────────────────── -->
+    <section id="client">
+      <h2>Mobile API Client</h2>
+      <p><code>lib/faceSwapClient.ts</code> exposes two functions used by the screens.</p>
+
+      <pre><code><span class="comment">// Gallery — front view for each style card</span>
+<span class="kw">export function</span> <span class="fn">swapFace</span>(selfieUri: string, styleId: string): Promise&lt;string&gt;
+
+<span class="comment">// 360° view — right / back / left angles</span>
+<span class="kw">export function</span> <span class="fn">swap360Angle</span>(
+  selfieUri: string,
+  styleId: string,
+  angle: <span class="str">'right'</span> | <span class="str">'back'</span> | <span class="str">'left'</span>,
+): Promise&lt;string&gt;</code></pre>
+
+      <p>Both functions:</p>
+      <ol>
+        <li>Read the selfie from the Expo file system cache as base64.</li>
+        <li>POST to <code>{EXPO_PUBLIC_BACKEND_URL}/swap/{styleId}?angle={angle}</code>.</li>
+        <li>Decode the base64 result and write it to the Expo cache directory.</li>
+        <li>Return the local <code>file://</code> URI for use in <code>&lt;Image&gt;</code> components.</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-body">
+          <strong>Never use <code>localhost</code> for phone testing.</strong>
+          On a physical device, <code>localhost</code> resolves to the phone itself, not your PC.
+          Set <code>EXPO_PUBLIC_BACKEND_URL=http://YOUR_PC_LAN_IP:8000</code> in <code>.env</code>
+          and restart Expo with <code>npx expo start --clear</code> after any change.
+          Your LAN IP is shown in the Metro output (e.g. <code>exp://10.10.48.155:8081</code>
+          → backend is <code>http://10.10.48.155:8000</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Setup Guide ───────────────────────────────────────────────────────── -->
+    <section id="setup">
+      <h2>Setup Guide</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Clone &amp; install mobile dependencies</div>
+            <pre><code>git clone https://github.com/rfunnn/haircutAI.git
+cd haircutAI
+npm install</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Configure environment variables</div>
+            <pre><code>cp .env.example .env</code></pre>
+            <p>Edit <code>.env</code> and set:</p>
+            <pre><code>EXPO_PUBLIC_GEMINI_API_KEY=your_key_here    <span class="comment"># for template generation</span>
+EXPO_PUBLIC_BACKEND_URL=http://localhost:8000   <span class="comment"># or LAN IP for phone testing</span></code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Set up the Python backend</div>
+            <pre><code>cd backend
+python -m venv venv
+source venv/Scripts/activate   <span class="comment"># Windows Git Bash</span>
+source venv/bin/activate       <span class="comment"># macOS / Linux</span>
+
+pip install fastapi "uvicorn[standard]" insightface onnxruntime opencv-python-headless numpy</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Download inswapper_128.onnx (manual, one-time ~500 MB)</div>
+            <pre><code><span class="comment"># Download and place at the correct path</span>
+mkdir -p ~/.insightface/models/inswapper_128
+curl -L "https://github.com/deepinsight/insightface/releases/download/v0.7/inswapper_128.onnx" \
+  -o ~/.insightface/models/inswapper_128/inswapper_128.onnx
+
+<span class="comment"># Windows path equivalent:</span>
+<span class="comment"># C:\Users\{you}\.insightface\models\inswapper_128\inswapper_128.onnx</span></code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Generate templates (one-time)</div>
+            <pre><code>cd ../scripts
+python -m venv venv
+source venv/Scripts/activate   <span class="comment"># Windows Git Bash</span>
+pip install requests
+
+<span class="comment"># Front-only — enough to get the gallery working (~77 Gemini calls)</span>
+python generate_templates.py --key YOUR_GEMINI_KEY --angles front
+
+<span class="comment"># All 4 angles for full 360° support (~308 Gemini calls)</span>
+python generate_templates.py --key YOUR_GEMINI_KEY --angles front,right,back,left
+
+<span class="comment"># Safe to re-run — existing files are skipped automatically</span></code></pre>
+            <p>Generates JPEG files into <code>backend/templates/{angle}/</code>.
+               Cost: ~RM13 front-only · ~RM54 all 4 angles. Done once, reused for every client.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <div class="step-title">Set the backend URL in .env</div>
+            <pre><code>EXPO_PUBLIC_GEMINI_API_KEY=your_key_here
+EXPO_PUBLIC_BACKEND_URL=http://YOUR_PC_LAN_IP:8000</code></pre>
+            <p>Find your LAN IP with <code>ipconfig</code> (Windows) or <code>ifconfig</code> (macOS/Linux).
+               Do <strong>not</strong> use <code>localhost</code> — your phone cannot reach your PC's localhost.
+               Use the actual IP, e.g. <code>http://10.10.48.155:8000</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <div class="step-title">Start backend + Expo (keep both running)</div>
+            <p><strong>Terminal 1 — Backend:</strong></p>
+            <pre><code>cd backend
+source venv/Scripts/activate
+uvicorn main:app --host 0.0.0.0 --port 8000</code></pre>
+            <p>Verify: open <code>http://localhost:8000/health</code> → <code>{"status":"ok"}</code></p>
+            <p><strong>Terminal 2 — Expo:</strong></p>
+            <pre><code>cd haircut-ai        <span class="comment"># project root</span>
+npx expo start</code></pre>
+            <p>Scan the QR code with Expo Go. Both terminals must stay open the entire time
+               the app is in use. If your PC's IP changes, update <code>.env</code> and
+               run <code>npx expo start --clear</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Cost Analysis ─────────────────────────────────────────────────────── -->
+    <section id="cost">
+      <h2>Cost Analysis</h2>
+      <p>Pricing based on Gemini <code>nano-banana-2.1</code> at <code>1K</code> resolution
+         (~$0.034/image) and Modal A10G GPU for InsightFace (~$0.0005/sec, ~3s/swap = ~$0.0015/swap).</p>
+
+      <div class="cost-compare">
+        <div class="cost-card">
+          <div class="cost-card-label">Before — Gemini per user</div>
+          <div class="cost-num">$0.47</div>
+          <div class="cost-breakdown">
+            <div class="cost-row"><span>Gallery (8 styles)</span><span>$0.272</span></div>
+            <div class="cost-row"><span>One 360° view (3 angles)</span><span>$0.102</span></div>
+            <div class="cost-row"><span>Second 360° view</span><span>$0.102</span></div>
+          </div>
+        </div>
+        <div class="cost-card new">
+          <div class="cost-card-label">After — Template + FaceSwap</div>
+          <div class="cost-num">$0.015</div>
+          <div class="cost-breakdown">
+            <div class="cost-row"><span>Gallery (8 on-demand swaps)</span><span>$0.012</span></div>
+            <div class="cost-row"><span>One 360° view (3 swaps)</span><span>$0.0045</span></div>
+            <div class="cost-row"><span>Gemini per user</span><span>$0.00</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Template generation (one-off)</h3>
+      <table>
+        <thead><tr><th>Scope</th><th>Images</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Front only</td><td>77</td><td>~$0.69</td></tr>
+          <tr><td>Front + sides (3 angles)</td><td>231</td><td>~$1.49</td></tr>
+          <tr><td>All 4 angles</td><td>308</td><td>~$2.60</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cost at scale</h3>
+      <table>
+        <thead><tr><th>Monthly users</th><th>Gemini-only</th><th>Template + FaceSwap</th><th>Saving</th></tr></thead>
+        <tbody>
+          <tr><td>100</td><td>$47</td><td>$1.50</td><td>96%</td></tr>
+          <tr><td>1,000</td><td>$470</td><td>$15</td><td>96%</td></tr>
+          <tr><td>10,000</td><td>$4,700</td><td>$150</td><td>96%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── Roadmap ───────────────────────────────────────────────────────────── -->
+    <section id="roadmap">
+      <h2>Roadmap</h2>
+
+      <div class="roadmap">
+        <div class="road-phase done">
+          <div>
+            <span class="road-badge done">✓ Done</span>
+          </div>
+          <div>
+            <div class="road-title">Phase 1 — Core App &amp; Hairstyle Library</div>
+            <ul class="road-items">
+              <li>React Native + Expo app with 4-screen navigation</li>
+              <li>Gemini nano-banana-2.1 integration (original flow)</li>
+              <li>Expanded hairstyle library: 77 styles across 12 categories</li>
+              <li>On-demand gallery generation (tap to generate)</li>
+              <li>360° view with swipeable carousel</li>
+              <li>Save to camera roll</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="road-phase done">
+          <div>
+            <span class="road-badge done">✓ Done</span>
+          </div>
+          <div>
+            <div class="road-title">Phase 2 — Template + Face Swap Architecture</div>
+            <ul class="road-items">
+              <li>Python template generation script (Gemini, one-time)</li>
+              <li>FastAPI backend with InsightFace + inswapper_128</li>
+              <li>Mobile API client (<code>faceSwapClient.ts</code>)</li>
+              <li>~30× cost reduction per user session</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="road-phase">
+          <div>
+            <span class="road-badge pending">Phase 3</span>
+          </div>
+          <div>
+            <div class="road-title">Face Shape Intelligence</div>
+            <ul class="road-items">
+              <li>Google ML Kit on-device face shape detection</li>
+              <li>Map face shapes (oval, round, square, heart, oblong, diamond) to recommended styles</li>
+              <li>Show best-fit styles first in the gallery</li>
+              <li>Filter: "Styles for your face shape"</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="road-phase">
+          <div>
+            <span class="road-badge pending">Phase 4</span>
+          </div>
+          <div>
+            <div class="road-title">Barbershop SaaS</div>
+            <ul class="road-items">
+              <li>Admin dashboard for barbershop owners</li>
+              <li>Monthly subscription (~$79–$99/month per shop)</li>
+              <li>Client session history &amp; saved looks</li>
+              <li>Barber notes / booking link after style selection</li>
+              <li>White-label support per barbershop</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Footer ────────────────────────────────────────────────────────────── -->
+    <div style="margin-top:64px; padding-top:24px; border-top:1px solid var(--border);
+                display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="color:var(--text-muted); font-size:13px;">
+        HaircutAI &nbsp;·&nbsp; Expo SDK 58 &nbsp;·&nbsp; Gemini nano-banana-2.1 &nbsp;·&nbsp; InsightFace
+      </div>
+      <div style="color:var(--text-muted); font-size:13px;">
+        Last updated: December 2026
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Sidebar active link highlight on scroll ──────────────────────────────── -->
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.sidebar a');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

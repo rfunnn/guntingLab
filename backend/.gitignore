@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+
+# Downloaded InsightFace ONNX models (~500 MB) — download via requirements, don't commit
+models/
+*.onnx
+
+# Generated template images — large, rebuilt by generate_templates.py
+templates/front/
+templates/right/
+templates/back/
+templates/left/

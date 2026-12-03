@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { loadSounds } from './lib/sounds';
 
 import HomeScreen from './screens/HomeScreen';
 import UploadScreen from './screens/UploadScreen';
@@ -26,6 +27,8 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
+  useEffect(() => { loadSounds(); }, []);
+
   return (
     <NavigationContainer>
       <StatusBar style="light" />

@@ -1,15 +1,12 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-  Platform,
+  View, Text, StyleSheet, Animated, TouchableOpacity,
+  Dimensions, StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Speech from 'expo-speech';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { colors, spacing, radius } from '../constants/theme';
+import { playSwoosh } from '../lib/sounds';
 import { RootStackParamList } from '../App';
 
 type Props = {
@@ -18,151 +15,521 @@ type Props = {
 
 const { width, height } = Dimensions.get('window');
 
-export default function HomeScreen({ navigation }: Props) {
-  return (
-    <LinearGradient
-      colors={[colors.bg, '#0D0620', colors.bg]}
-      style={styles.container}
-    >
-      {/* Background glow */}
-      <View style={styles.glowCircle} />
+const BARBER = process.env.EXPO_PUBLIC_BARBER_NAME ?? 'Your Barber';
 
-      <View style={styles.content}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>✨ AI-Powered</Text>
+const LINES = [
+  `Hi, welcome to ${BARBER}!`,
+  "I'm your virtual hairstylist assistant.",
+  "I'll help you find haircuts that suit you.",
+  "Feel free to tap anywhere to get started.",
+];
+
+export default function HomeScreen({ navigation }: Props) {
+  const floatAnim   = useRef(new Animated.Value(0)).current;
+  const glowAnim    = useRef(new Animated.Value(0.4)).current;
+  const leftBlink   = useRef(new Animated.Value(1)).current;
+  const rightBlink  = useRef(new Animated.Value(1)).current;
+  const mouthH      = useRef(new Animated.Value(2)).current;
+  const scanAnim    = useRef(new Animated.Value(0)).current;
+
+  const [lineIndex, setLineIndex]   = useState(0);
+  const [caption, setCaption]       = useState('');
+  const [typing, setTyping]         = useState(false);
+
+  // Float
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatAnim, { toValue: -14, duration: 2000, useNativeDriver: true }),
+        Animated.timing(floatAnim, { toValue: 0,   duration: 2000, useNativeDriver: true }),
+      ]),
+    ).start();
+  }, []);
+
+  // Glow pulse
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, { toValue: 1,   duration: 1400, useNativeDriver: true }),
+        Animated.timing(glowAnim, { toValue: 0.3, duration: 1400, useNativeDriver: true }),
+      ]),
+    ).start();
+  }, []);
+
+  // Scan line
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(scanAnim, { toValue: 1, duration: 2800, useNativeDriver: true }),
+    ).start();
+  }, []);
+
+  // Random eye blink
+  useEffect(() => {
+    let alive = true;
+    const scheduleBlink = () => {
+      const delay = 2000 + Math.random() * 3500;
+      setTimeout(() => {
+        if (!alive) return;
+        const blink = (v: Animated.Value) =>
+          Animated.sequence([
+            Animated.timing(v, { toValue: 0.05, duration: 70, useNativeDriver: true }),
+            Animated.timing(v, { toValue: 1,    duration: 70, useNativeDriver: true }),
+          ]);
+        Animated.parallel([blink(leftBlink), blink(rightBlink)]).start();
+        scheduleBlink();
+      }, delay);
+    };
+    scheduleBlink();
+    return () => { alive = false; };
+  }, []);
+
+  // Typewriter + mouth + voice
+  useEffect(() => {
+    const line = LINES[lineIndex];
+    setCaption('');
+    setTyping(true);
+
+    const talk = Animated.loop(
+      Animated.sequence([
+        Animated.timing(mouthH, { toValue: 24, duration: 110, useNativeDriver: false }),
+        Animated.timing(mouthH, { toValue: 4,  duration: 110, useNativeDriver: false }),
+      ]),
+    );
+    talk.start();
+
+    // Speak the line in a robotic voice
+    Speech.stop();
+    Speech.speak(line, {
+      pitch: 0.75,   // lower = more robotic
+      rate:  0.88,
+      language: 'en-US',
+    });
+
+    let i = 0;
+    const iv = setInterval(() => {
+      i++;
+      setCaption(line.slice(0, i));
+      if (i >= line.length) {
+        clearInterval(iv);
+        talk.stop();
+        Animated.timing(mouthH, { toValue: 2, duration: 100, useNativeDriver: false }).start();
+        setTyping(false);
+        setTimeout(() => setLineIndex(p => (p + 1) % LINES.length), 2400);
+      }
+    }, 42);
+
+    return () => {
+      clearInterval(iv);
+      talk.stop();
+      Speech.stop();
+    };
+  }, [lineIndex]);
+
+  const scanTranslate = scanAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-160, 160],
+  });
+
+  return (
+    <TouchableOpacity
+      style={styles.container}
+      activeOpacity={1}
+      onPress={() => { Speech.stop(); playSwoosh(); navigation.navigate('Upload'); }}
+    >
+      <StatusBar barStyle="light-content" backgroundColor="#06060F" />
+
+      <LinearGradient
+        colors={['#06060F', '#0D0620', '#06060F']}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      {/* Grid lines */}
+      {Array.from({ length: 10 }).map((_, i) => (
+        <View key={i} style={[styles.gridH, { top: (height / 10) * i }]} />
+      ))}
+      {Array.from({ length: 7 }).map((_, i) => (
+        <View key={i} style={[styles.gridV, { left: (width / 7) * i }]} />
+      ))}
+
+      {/* Center area — robot + bubble */}
+      <View style={styles.centerArea}>
+      {/* Robot */}
+      <Animated.View style={[styles.robotWrap, { transform: [{ translateY: floatAnim }] }]}>
+
+        {/* Outer glow ring */}
+        <Animated.View style={[styles.outerRing, { opacity: glowAnim }]} />
+
+        {/* Antenna */}
+        <View style={styles.antennaWrap}>
+          <View style={styles.antennaStick} />
+          <Animated.View style={[styles.antennaBulb, { opacity: glowAnim }]} />
         </View>
 
-        <Text style={styles.title}>Try Any{'\n'}Hairstyle{'\n'}Instantly</Text>
+        {/* Head */}
+        <LinearGradient
+          colors={['#252538', '#1A1A2E', '#111120']}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={styles.head}
+        >
+          {/* Top highlight strip */}
+          <LinearGradient
+            colors={['rgba(167,139,250,0.25)', 'transparent']}
+            style={styles.headHighlight}
+          />
 
-        <Text style={styles.subtitle}>
-          Take a selfie and see yourself with 12+ different haircuts — powered by AI
-        </Text>
+          {/* Scan line */}
+          <Animated.View
+            style={[styles.scanLine, { transform: [{ translateY: scanTranslate }] }]}
+            pointerEvents="none"
+          />
 
-        <View style={styles.features}>
-          {[
-            { icon: '📸', text: 'Take a selfie or upload a photo' },
-            { icon: '🎨', text: 'Choose from 12+ hairstyle options' },
-            { icon: '⚡', text: 'AI generates your new look in seconds' },
-          ].map((f) => (
-            <View key={f.text} style={styles.featureRow}>
-              <Text style={styles.featureIcon}>{f.icon}</Text>
-              <Text style={styles.featureText}>{f.text}</Text>
+          {/* Face plate */}
+          <LinearGradient
+            colors={['#1C1C30', '#12121E']}
+            style={styles.facePlate}
+          >
+            {/* Eyes */}
+            <View style={styles.eyeRow}>
+              <View style={styles.eyeSocket}>
+                <Animated.View style={[styles.eyePupil, { transform: [{ scaleY: leftBlink }] }]}>
+                  <LinearGradient colors={['#C4B5FD', '#7C3AED', '#4C1D95']} style={StyleSheet.absoluteFillObject} />
+                  <View style={styles.eyeShine} />
+                </Animated.View>
+              </View>
+              <View style={styles.eyeSocket}>
+                <Animated.View style={[styles.eyePupil, { transform: [{ scaleY: rightBlink }] }]}>
+                  <LinearGradient colors={['#C4B5FD', '#7C3AED', '#4C1D95']} style={StyleSheet.absoluteFillObject} />
+                  <View style={styles.eyeShine} />
+                </Animated.View>
+              </View>
             </View>
+
+            {/* Nose */}
+            <View style={styles.noseRow}>
+              <View style={styles.noseDot} />
+              <View style={styles.noseDot} />
+            </View>
+
+            {/* Mouth */}
+            <View style={styles.mouthTrack}>
+              <Animated.View style={[styles.mouth, { height: mouthH }]}>
+                <LinearGradient
+                  colors={['#7C3AED', '#4C1D95']}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </Animated.View>
+            </View>
+          </LinearGradient>
+
+          {/* Side vents */}
+          <View style={[styles.ventPanel, styles.ventLeft]}>
+            {[0, 1, 2, 3].map(i => <View key={i} style={styles.ventSlot} />)}
+          </View>
+          <View style={[styles.ventPanel, styles.ventRight]}>
+            {[0, 1, 2, 3].map(i => <View key={i} style={styles.ventSlot} />)}
+          </View>
+
+          {/* Bottom rivets */}
+          <View style={styles.rivetRow}>
+            {[0, 1, 2].map(i => <View key={i} style={styles.rivet} />)}
+          </View>
+        </LinearGradient>
+
+        {/* Neck */}
+        <View style={styles.neck}>
+          <View style={styles.neckStripe} />
+          <View style={styles.neckStripe} />
+        </View>
+
+        {/* Speaker bar */}
+        <View style={styles.speakerWrap}>
+          {[6, 10, 14, 10, 8, 12, 6].map((h, i) => (
+            <Animated.View
+              key={i}
+              style={[
+                styles.speakerBar,
+                { height: typing ? h + (i % 2) * 4 : 4, opacity: typing ? glowAnim : 0.25 },
+              ]}
+            />
           ))}
         </View>
+      </Animated.View>
 
-        <TouchableOpacity
-          style={styles.ctaButton}
-          onPress={() => navigation.navigate('Upload')}
-          activeOpacity={0.85}
-        >
-          <LinearGradient
-            colors={[colors.accent, '#5B21B6']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.ctaGradient}
-          >
-            <Text style={styles.ctaText}>Get Started →</Text>
-          </LinearGradient>
-        </TouchableOpacity>
-
-        <Text style={styles.disclaimer}>
-          Requires a Replicate API key. Images are not stored.
-        </Text>
+      {/* Caption bubble */}
+      <View style={styles.bubbleWrap}>
+        <View style={styles.bubbleArrow} />
+        <View style={styles.bubble}>
+          <Text style={styles.bubbleText}>
+            {caption}
+            <Text style={styles.cursor}> |</Text>
+          </Text>
+        </View>
       </View>
-    </LinearGradient>
+
+    </View>{/* end centerArea */}
+
+      {/* Bottom hint — pinned absolutely */}
+      <View style={styles.bottomWrap}>
+        <Animated.View style={{ opacity: glowAnim }}>
+          <Text style={styles.tapText}>— Tap anywhere to start —</Text>
+        </Animated.View>
+        <Text style={styles.tagline}>77 hairstyles · 360° view · AI face swap</Text>
+      </View>
+    </TouchableOpacity>
   );
 }
 
+const HEAD_W  = width * 0.56;
+const HEAD_H  = HEAD_W * 0.88;
+const PLATE_W = HEAD_W * 0.68;
+const PLATE_H = HEAD_H * 0.72;
+const EYE_S   = HEAD_W * 0.17;
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { flex: 1 },
+
+  gridH: {
+    position: 'absolute', left: 0, right: 0,
+    height: 1, backgroundColor: 'rgba(124,58,237,0.06)',
   },
-  glowCircle: {
-    position: 'absolute',
-    width: width * 0.8,
-    height: width * 0.8,
-    borderRadius: width * 0.4,
-    backgroundColor: colors.accentGlow,
-    top: height * 0.1,
-    alignSelf: 'center',
+  gridV: {
+    position: 'absolute', top: 0, bottom: 0,
+    width: 1, backgroundColor: 'rgba(124,58,237,0.06)',
   },
-  content: {
+
+  centerArea: {
     flex: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: Platform.OS === 'ios' ? 80 : 60,
-    paddingBottom: spacing.xl,
     justifyContent: 'center',
+    alignItems: 'center',
   },
-  badge: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.accentGlow,
-    borderColor: colors.accent,
+
+  robotWrap: {
+    alignItems: 'center',
+  },
+
+  outerRing: {
+    position: 'absolute',
+    width: HEAD_W + 48,
+    height: HEAD_H + 48,
+    borderRadius: (HEAD_W + 48) * 0.22,
+    borderWidth: 1.5,
+    borderColor: 'rgba(124,58,237,0.6)',
+    top: 28,
+  },
+
+  antennaWrap: { alignItems: 'center', marginBottom: -2 },
+  antennaStick: {
+    width: 4, height: 28,
+    backgroundColor: '#3A3A56',
+    borderRadius: 2,
+  },
+  antennaBulb: {
+    width: 12, height: 12, borderRadius: 6,
+    backgroundColor: '#7C3AED',
+    marginTop: -6,
+    shadowColor: '#7C3AED',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+
+  head: {
+    width: HEAD_W,
+    height: HEAD_H,
+    borderRadius: HEAD_W * 0.2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
     borderWidth: 1,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    marginBottom: spacing.lg,
+    borderColor: 'rgba(167,139,250,0.2)',
   },
-  badgeText: {
-    color: colors.accentLight,
-    fontSize: 13,
-    fontWeight: '600',
+  headHighlight: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0,
+    height: HEAD_H * 0.35,
   },
-  title: {
-    fontSize: 52,
-    fontWeight: '800',
-    color: colors.text,
-    lineHeight: 58,
-    marginBottom: spacing.lg,
-    letterSpacing: -1,
+  scanLine: {
+    position: 'absolute',
+    left: 0, right: 0, height: 2,
+    backgroundColor: 'rgba(167,139,250,0.3)',
   },
-  subtitle: {
-    fontSize: 16,
-    color: colors.textSubtle,
-    lineHeight: 24,
-    marginBottom: spacing.xl,
+
+  facePlate: {
+    width: PLATE_W,
+    height: PLATE_H,
+    borderRadius: PLATE_W * 0.12,
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.3)',
   },
-  features: {
-    gap: spacing.md,
-    marginBottom: spacing.xl,
+
+  eyeRow: {
+    flexDirection: 'row',
+    gap: PLATE_W * 0.2,
   },
-  featureRow: {
+  eyeSocket: {
+    width: EYE_S, height: EYE_S,
+    borderRadius: EYE_S / 2,
+    backgroundColor: '#080812',
+    alignItems: 'center', justifyContent: 'center',
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(124,58,237,0.5)',
+  },
+  eyePupil: {
+    width: EYE_S * 0.72,
+    height: EYE_S * 0.72,
+    borderRadius: EYE_S * 0.36,
+    overflow: 'hidden',
+  },
+  eyeShine: {
+    position: 'absolute',
+    top: 3, left: 3,
+    width: 6, height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+  },
+
+  noseRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  noseDot: {
+    width: 5, height: 5, borderRadius: 2.5,
+    backgroundColor: 'rgba(124,58,237,0.5)',
+  },
+
+  mouthTrack: {
+    width: PLATE_W * 0.62,
+    height: 28,
+    backgroundColor: '#080812',
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'flex-end',   // grows upward from bottom
+    paddingBottom: 2,
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(124,58,237,0.5)',
+  },
+  mouth: {
+    width: '72%',
+    borderRadius: 6,
+    overflow: 'hidden',
+    minHeight: 2,
+  },
+
+  ventPanel: {
+    position: 'absolute',
+    top: HEAD_H * 0.3,
+    gap: 5,
+  },
+  ventLeft:  { left: 8 },
+  ventRight: { right: 8 },
+  ventSlot: {
+    width: 14, height: 4,
+    backgroundColor: 'rgba(124,58,237,0.25)',
+    borderRadius: 2,
+  },
+
+  rivetRow: {
+    position: 'absolute',
+    bottom: 10,
+    flexDirection: 'row',
+    gap: 16,
+  },
+  rivet: {
+    width: 6, height: 6, borderRadius: 3,
+    backgroundColor: '#3A3A56',
+    borderWidth: 1,
+    borderColor: 'rgba(167,139,250,0.3)',
+  },
+
+  neck: {
+    width: HEAD_W * 0.3,
+    height: 20,
+    backgroundColor: '#1A1A2E',
+    alignItems: 'center', justifyContent: 'space-evenly',
+    flexDirection: 'row',
+  },
+  neckStripe: {
+    width: '25%', height: 8,
+    backgroundColor: '#2A2A40',
+    borderRadius: 2,
+  },
+
+  speakerWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 5,
+    backgroundColor: '#111120',
+    paddingHorizontal: 16, paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.2)',
+    marginTop: 2,
+    width: HEAD_W * 0.65,
+    justifyContent: 'center',
   },
-  featureIcon: {
-    fontSize: 18,
-    width: 28,
+  speakerBar: {
+    width: 4,
+    backgroundColor: '#7C3AED',
+    borderRadius: 2,
   },
-  featureText: {
-    color: colors.textSubtle,
-    fontSize: 15,
-  },
-  ctaButton: {
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    marginBottom: spacing.md,
-    shadowColor: colors.accent,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  ctaGradient: {
-    paddingVertical: spacing.lg,
+
+  bubbleWrap: {
     alignItems: 'center',
+    marginTop: 20,
+    paddingHorizontal: 24,
+    width: '100%',
   },
-  ctaText: {
-    color: colors.white,
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+  bubbleArrow: {
+    width: 0, height: 0,
+    borderLeftWidth: 10, borderLeftColor: 'transparent',
+    borderRightWidth: 10, borderRightColor: 'transparent',
+    borderBottomWidth: 12, borderBottomColor: 'rgba(124,58,237,0.35)',
   },
-  disclaimer: {
-    color: colors.textMuted,
-    fontSize: 12,
+  bubble: {
+    backgroundColor: 'rgba(20,14,40,0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.35)',
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    minHeight: 56,
+    justifyContent: 'center',
+    width: width - 48,
+  },
+  bubbleText: {
+    color: '#E8E0FF',
+    fontSize: 15,
+    lineHeight: 22,
     textAlign: 'center',
+    fontWeight: '500',
+  },
+  cursor: {
+    color: '#7C3AED',
+    fontWeight: '800',
+  },
+
+  bottomWrap: {
+    position: 'absolute',
+    bottom: 44,
+    left: 0, right: 0,
+    alignItems: 'center',
+    gap: 6,
+  },
+  tapText: {
+    color: 'rgba(167,139,250,0.9)',
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 1,
+  },
+  tagline: {
+    color: 'rgba(100,90,140,0.7)',
+    fontSize: 12,
   },
 });

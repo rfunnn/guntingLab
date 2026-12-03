@@ -39,36 +39,41 @@ function buildWav(samples) {
   return buf;
 }
 
-// ── Click: short 900Hz sine burst with fast attack/decay envelope ─────────────
+// ── Click: crisp digital "select" blip (war-game UI confirm) ──────────────────
+// Two stacked tones with a quick pitch step up + a short noise transient for the
+// mechanical "tick" attack. Blends sine with a touch of square for a digital edge.
 function makeClick() {
-  const dur = 0.055; // 55ms
+  const dur = 0.08; // 80ms
   const n   = Math.floor(SAMPLE_RATE * dur);
-  const freq = 900;
   const samples = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t    = i / SAMPLE_RATE;
-    const env  = Math.exp(-t * 55);              // fast exponential decay
-    const wave = Math.sin(2 * Math.PI * freq * t);
-    samples[i] = wave * env * 0.6;
+    const f    = t < 0.02 ? 1150 : 1720;          // low→high step = "select" feel
+    const sine = Math.sin(2 * Math.PI * f * t);
+    let  wave  = sine * 0.7 + Math.sign(sine) * 0.3; // digital timbre
+    if (t < 0.0025) wave += (Math.random() * 2 - 1) * 0.5; // attack transient
+    const env  = Math.exp(-t * 45);               // fast decay
+    samples[i] = wave * env * 0.5;
   }
   return samples;
 }
 
-// ── Swoosh: frequency sweep 900→150Hz with gentle attack & tail ───────────────
+// ── Swoosh: rising sci-fi "confirm/engage" sweep (used on Start) ───────────────
+// Exponential pitch rise 380→1600Hz with a bright saw-ish body and bell envelope.
 function makeSwoosh() {
-  const dur = 0.22; // 220ms
+  const dur = 0.26; // 260ms
   const n   = Math.floor(SAMPLE_RATE * dur);
   const samples = new Float32Array(n);
+  let phase = 0;
   for (let i = 0; i < n; i++) {
-    const t    = i / SAMPLE_RATE;
-    const pct  = t / dur;
-    const freq = 900 * Math.pow(150 / 900, pct); // exponential sweep down
-    const env  = Math.sin(Math.PI * pct) * 0.5;  // smooth bell envelope
-    // integrate phase properly for clean frequency sweep
-    samples[i] = Math.sin(
-      2 * Math.PI * (900 * dur / Math.log(150 / 900)) *
-      (Math.pow(150 / 900, pct) - 1)
-    ) * env;
+    const t   = i / SAMPLE_RATE;
+    const pct = t / dur;
+    const f   = 380 * Math.pow(1600 / 380, pct);  // exponential rise
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const sine = Math.sin(phase);
+    const wave = sine * 0.8 + Math.sign(sine) * 0.2; // slight digital grit
+    const env  = Math.sin(Math.PI * pct) * 0.5;      // smooth bell
+    samples[i] = wave * env;
   }
   return samples;
 }

@@ -12,6 +12,7 @@ import { swap360Angle } from '../lib/faceSwapClient';
 import AnimatedBackground from '../components/AnimatedBackground';
 import { RootStackParamList } from '../App';
 import { playClick } from '../lib/sounds';
+import { useBackSound } from '../lib/useBackSound';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'View360'>;
@@ -32,6 +33,7 @@ type AngleKey = typeof ANGLES[number]['key'];
 
 export default function View360Screen({ navigation, route }: Props) {
   const { imageUri, styleId, styleLabel, styleEmoji, frontImageUri } = route.params;
+  useBackSound(navigation);
   const scrollRef = useRef<ElementRef<typeof ScrollView>>(null);
   const cancelled = useRef(false);
 
@@ -160,7 +162,7 @@ export default function View360Screen({ navigation, route }: Props) {
 
       {/* Top bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => { playClick(); navigation.goBack(); }} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
         <View style={styles.titleWrap}>

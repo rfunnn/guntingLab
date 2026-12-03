@@ -10,6 +10,7 @@ import { colors, spacing, radius } from '../constants/theme';
 import AnimatedBackground from '../components/AnimatedBackground';
 import { RootStackParamList } from '../App';
 import { playClick } from '../lib/sounds';
+import { useBackSound } from '../lib/useBackSound';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Upload'>;
@@ -20,6 +21,7 @@ const PREVIEW_SIZE = width * 0.62;
 
 export default function UploadScreen({ navigation }: Props) {
   const [imageUri, setImageUri] = useState<string | null>(null);
+  useBackSound(navigation);
 
   async function requestPermission(type: 'camera' | 'gallery') {
     if (type === 'camera') {

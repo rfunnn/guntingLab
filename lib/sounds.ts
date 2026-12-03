@@ -14,39 +14,57 @@ function webCtx(): any {
   return _ctx;
 }
 
+// Crisp digital "select" blip: two stacked tones stepping up in pitch + a short
+// noise transient for the mechanical attack — a war-game UI confirm.
 function webClick() {
   const c = webCtx(); if (!c) return;
   const t = c.currentTime;
-  const o = c.createOscillator();
-  const g = c.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(900, t);
-  o.frequency.exponentialRampToValueAtTime(320, t + 0.07);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.22, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-  o.connect(g); g.connect(c.destination);
-  o.start(t); o.stop(t + 0.14);
+
+  const tone = (freq: number, start: number, dur: number, type: string, peak: number) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t + start);
+    g.gain.setValueAtTime(0.0001, t + start);
+    g.gain.exponentialRampToValueAtTime(peak, t + start + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t + start); o.stop(t + start + dur + 0.02);
+  };
+  tone(1150, 0,     0.05, 'square',   0.12); // low tap
+  tone(1720, 0.018, 0.07, 'triangle', 0.18); // high confirm
+
+  // attack transient (very short noise burst)
+  const nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.004), c.sampleRate);
+  const d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = c.createBufferSource(); src.buffer = nb;
+  const ng = c.createGain();
+  ng.gain.setValueAtTime(0.22, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+  src.connect(ng); ng.connect(c.destination);
+  src.start(t); src.stop(t + 0.03);
 }
 
+// Rising sci-fi "engage" sweep for the Start action.
 function webSwoosh() {
   const c = webCtx(); if (!c) return;
   const t = c.currentTime;
-  const dur = 0.33;
-  const buffer = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) {
-    data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
-  }
-  const src = c.createBufferSource(); src.buffer = buffer;
-  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
-  bp.frequency.setValueAtTime(350, t);
-  bp.frequency.exponentialRampToValueAtTime(2200, t + dur);
+  const dur = 0.26;
+  const o = c.createOscillator();
+  const bp = c.createBiquadFilter();
   const g = c.createGain();
-  g.gain.setValueAtTime(0.28, t);
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(380, t);
+  o.frequency.exponentialRampToValueAtTime(1600, t + dur);
+  bp.type = 'lowpass';
+  bp.frequency.setValueAtTime(1200, t);
+  bp.frequency.exponentialRampToValueAtTime(3600, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.2, t + 0.03);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(bp); bp.connect(g); g.connect(c.destination);
-  src.start(t); src.stop(t + dur);
+  o.connect(bp); bp.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.02);
 }
 
 // ─── Native: expo-audio players (works in Expo Go + dev builds) ────────────

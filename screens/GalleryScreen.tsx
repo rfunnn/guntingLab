@@ -11,6 +11,7 @@ import { HAIRSTYLES, HAIRSTYLE_CATEGORIES } from '../constants/hairstyles';
 import { swapFace } from '../lib/faceSwapClient';
 import AnimatedBackground from '../components/AnimatedBackground';
 import { playClick } from '../lib/sounds';
+import { useBackSound } from '../lib/useBackSound';
 import {
   deriveSelfieKey,
   loadAllCached,
@@ -42,6 +43,7 @@ const ALL_IDS = HAIRSTYLES.map((h) => h.id);
 
 export default function GalleryScreen({ navigation, route }: Props) {
   const { imageUri } = route.params;
+  useBackSound(navigation);
 
   const cancelled      = useRef(false);
   const selfieKey      = useRef<string | null>(null);

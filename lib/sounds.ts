@@ -50,7 +50,7 @@ function webClick() {
 function webSwoosh() {
   const c = webCtx(); if (!c) return;
   const t = c.currentTime;
-  const dur = 0.3;
+  const dur = 0.5;
   const o = c.createOscillator();
   const bp = c.createBiquadFilter();
   const g = c.createGain();

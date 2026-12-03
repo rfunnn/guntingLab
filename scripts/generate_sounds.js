@@ -61,7 +61,7 @@ function makeClick() {
 // ── Swoosh: deep low-tone whoosh (used on Home → Upload) ──────────────────────
 // Downward pitch sweep 420→80Hz with a soft bell envelope for a low, heavy feel.
 function makeSwoosh() {
-  const dur = 0.3; // 300ms
+  const dur = 0.5; // 500ms
   const n   = Math.floor(SAMPLE_RATE * dur);
   const samples = new Float32Array(n);
   let phase = 0;

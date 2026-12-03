@@ -8,8 +8,4 @@ venv/
 models/
 *.onnx
 
-# Generated template images — large, rebuilt by generate_templates.py
-templates/front/
-templates/right/
-templates/back/
-templates/left/
+# Template images are committed so the VPS doesn't need to regenerate them

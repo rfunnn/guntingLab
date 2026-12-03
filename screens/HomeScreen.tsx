@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Animated, TouchableOpacity,
-  Dimensions, StatusBar,
+  Dimensions, StatusBar, Modal, Pressable,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Speech from 'expo-speech';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { playSwoosh } from '../lib/sounds';
+import { playSwoosh, playClick } from '../lib/sounds';
+import {
+  VoiceGender, getVoiceGender, loadVoiceGender, setVoiceGender, speakRobot,
+} from '../lib/voice';
 import { RootStackParamList } from '../App';
 
 type Props = {
@@ -40,6 +43,15 @@ export default function HomeScreen({ navigation }: Props) {
   const [restartKey, setRestartKey] = useState(0); // increments each time screen focuses
   const [caption, setCaption]       = useState('');
   const [typing, setTyping]         = useState(false);
+
+  const [voice, setVoice]           = useState<VoiceGender>(getVoiceGender());
+  const [prefLoaded, setPrefLoaded] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Load saved voice preference before the intro speaks
+  useEffect(() => {
+    loadVoiceGender().then(g => { setVoice(g); setPrefLoaded(true); });
+  }, []);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -105,6 +117,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   // Typewriter + mouth + voice
   useEffect(() => {
+    if (!prefLoaded) return; // wait for saved voice before speaking
     const line = LINES[lineIndex];
     setCaption('');
     setTyping(true);
@@ -130,14 +143,10 @@ export default function HomeScreen({ navigation }: Props) {
       Animated.timing(mouthScale, { toValue: 0.12, duration: 120, useNativeDriver: true }).start();
     };
 
-    // Speak the line in a robotic voice (only if screen is focused)
+    // Speak the line in the selected robot voice (only if screen is focused)
     Speech.stop();
     if (active.current) {
-      Speech.speak(line, {
-        pitch: 0.75,
-        rate:  0.88,
-        language: 'en-US',
-      });
+      speakRobot(line);
     }
 
     let i = 0;
@@ -160,7 +169,18 @@ export default function HomeScreen({ navigation }: Props) {
       talking = false;
       Speech.stop();
     };
-  }, [lineIndex, restartKey]);
+  }, [lineIndex, restartKey, prefLoaded]);
+
+  function chooseVoice(g: VoiceGender) {
+    playClick();
+    setVoiceGender(g);   // persist + update module preset
+    setVoice(g);         // update UI selection
+    setSettingsOpen(false);
+    // Replay the intro from the top so the new voice is previewed immediately
+    Speech.stop();
+    setLineIndex(0);
+    setRestartKey(k => k + 1);
+  }
 
   const scanTranslate = scanAnim.interpolate({
     inputRange: [0, 1],
@@ -179,6 +199,16 @@ export default function HomeScreen({ navigation }: Props) {
         colors={['#06060F', '#0D0620', '#06060F']}
         style={StyleSheet.absoluteFillObject}
       />
+
+      {/* Settings button — tapping it won't trigger the screen's navigate */}
+      <TouchableOpacity
+        style={styles.settingsBtn}
+        onPress={() => { playClick(); setSettingsOpen(true); }}
+        activeOpacity={0.8}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+      >
+        <Text style={styles.settingsIcon}>⚙︎</Text>
+      </TouchableOpacity>
 
       {/* Grid lines */}
       {Array.from({ length: 10 }).map((_, i) => (
@@ -313,6 +343,56 @@ export default function HomeScreen({ navigation }: Props) {
         </Animated.View>
         <Text style={styles.tagline}>77 hairstyles · 360° view · AI face swap</Text>
       </View>
+
+      {/* Voice settings modal */}
+      <Modal
+        visible={settingsOpen}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setSettingsOpen(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setSettingsOpen(false)}>
+          <Pressable style={styles.modalCard} onPress={() => {}}>
+            <Text style={styles.modalTitle}>Assistant Voice</Text>
+            <Text style={styles.modalSub}>Choose how your hairstylist sounds</Text>
+
+            {([
+              { key: 'man',   icon: '👨', label: 'Man',   desc: 'Deeper tone' },
+              { key: 'woman', icon: '👩', label: 'Woman', desc: 'Higher tone' },
+            ] as const).map(opt => {
+              const selected = voice === opt.key;
+              return (
+                <TouchableOpacity
+                  key={opt.key}
+                  style={[styles.voiceOpt, selected && styles.voiceOptOn]}
+                  onPress={() => chooseVoice(opt.key)}
+                  activeOpacity={0.85}
+                >
+                  <View style={[styles.voiceIconWrap, selected && styles.voiceIconWrapOn]}>
+                    <Text style={styles.voiceIcon}>{opt.icon}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.voiceLabel}>{opt.label}</Text>
+                    <Text style={styles.voiceDesc}>{opt.desc}</Text>
+                  </View>
+                  <View style={[styles.radio, selected && styles.radioOn]}>
+                    {selected && <View style={styles.radioDot} />}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+
+            <TouchableOpacity
+              style={styles.modalClose}
+              onPress={() => { playClick(); setSettingsOpen(false); }}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modalCloseText}>Done</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </TouchableOpacity>
   );
 }
@@ -325,6 +405,22 @@ const EYE_S   = HEAD_W * 0.17;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+
+  settingsBtn: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(20,14,40,0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 30,
+  },
+  settingsIcon: { fontSize: 22, color: '#C4B5FD' },
 
   gridH: {
     position: 'absolute', left: 0, right: 0,
@@ -568,4 +664,76 @@ const styles = StyleSheet.create({
     color: 'rgba(100,90,140,0.7)',
     fontSize: 12,
   },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#14101E',
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.35)',
+  },
+  modalTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  modalSub: {
+    color: 'rgba(167,139,250,0.8)',
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 20,
+  },
+  voiceOpt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    marginBottom: 12,
+  },
+  voiceOptOn: {
+    backgroundColor: 'rgba(124,58,237,0.15)',
+    borderColor: 'rgba(124,58,237,0.6)',
+  },
+  voiceIconWrap: {
+    width: 48, height: 48, borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  voiceIconWrapOn: { backgroundColor: 'rgba(124,58,237,0.3)' },
+  voiceIcon: { fontSize: 24 },
+  voiceLabel: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  voiceDesc: { color: 'rgba(200,190,230,0.6)', fontSize: 12, marginTop: 2 },
+  radio: {
+    width: 22, height: 22, borderRadius: 11,
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.25)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  radioOn: { borderColor: '#A78BFA' },
+  radioDot: {
+    width: 10, height: 10, borderRadius: 5,
+    backgroundColor: '#A78BFA',
+  },
+  modalClose: {
+    marginTop: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: 'rgba(124,58,237,0.9)',
+    alignItems: 'center',
+  },
+  modalCloseText: { color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: 0.5 },
 });

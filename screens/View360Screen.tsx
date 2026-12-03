@@ -105,6 +105,7 @@ export default function View360Screen({ navigation, route }: Props) {
   return (
     <View style={styles.container}>
       <AnimatedBackground />
+      <View style={styles.content}>
       {/* Carousel */}
       <ScrollView
         ref={scrollRef}
@@ -190,12 +191,14 @@ export default function View360Screen({ navigation, route }: Props) {
           </Text>
         </LinearGradient>
       </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06060F', zIndex: 1 },
+  container: { flex: 1, backgroundColor: '#06060F' },
+  content:   { flex: 1, zIndex: 2 },
 
   slide: { width, height: PHOTO_H },
   photo: { width, height: PHOTO_H },

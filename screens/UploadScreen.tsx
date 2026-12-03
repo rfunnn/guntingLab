@@ -62,7 +62,8 @@ export default function UploadScreen({ navigation }: Props) {
       <LinearGradient colors={['#06060F', '#0D0620', '#06060F']} style={StyleSheet.absoluteFillObject} />
       <AnimatedBackground />
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} style={styles.scrollView}>
+      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
         {/* Header */}
         <View style={styles.header}>
@@ -182,13 +183,14 @@ export default function UploadScreen({ navigation }: Props) {
         </TouchableOpacity>
 
       </ScrollView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollView: { flex: 1, zIndex: 1 },
+  content:   { flex: 1, zIndex: 2 },
   scroll: { padding: spacing.lg, paddingBottom: 60 },
 
   header: { paddingTop: 16, marginBottom: spacing.xl },

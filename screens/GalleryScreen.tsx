@@ -268,8 +268,10 @@ export default function GalleryScreen({ navigation, route }: Props) {
       <View style={styles.loadingScreen}>
         <LinearGradient colors={['#06060F', '#0D0620', '#06060F']} style={StyleSheet.absoluteFillObject} />
         <AnimatedBackground />
-        <ActivityIndicator color={colors.accent} size="large" />
-        <Text style={styles.loadingText}>Loading your saved styles…</Text>
+        <View style={styles.content}>
+          <ActivityIndicator color={colors.accent} size="large" />
+          <Text style={styles.loadingText}>Loading your saved styles…</Text>
+        </View>
       </View>
     );
   }
@@ -279,6 +281,7 @@ export default function GalleryScreen({ navigation, route }: Props) {
       <LinearGradient colors={['#06060F', '#0D0620', '#06060F']} style={StyleSheet.absoluteFillObject} />
       <AnimatedBackground />
 
+      <View style={styles.content}>
       <View style={styles.header}>
         <LinearGradient
           colors={['rgba(6,6,15,0.98)', 'rgba(13,6,32,0.95)', 'transparent']}
@@ -327,16 +330,18 @@ export default function GalleryScreen({ navigation, route }: Props) {
         })}
         <View style={styles.bottomPad} />
       </ScrollView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, zIndex: 1 },
+  container: { flex: 1 },
+  content:   { flex: 1, zIndex: 2 },
 
   loadingScreen: {
     flex: 1,
-    alignItems: 'center', justifyContent: 'center', gap: spacing.md,
+    alignItems: 'center', justifyContent: 'center',
   },
   loadingText: { color: colors.textMuted, fontSize: 14 },
 

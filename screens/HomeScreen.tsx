@@ -109,13 +109,26 @@ export default function HomeScreen({ navigation }: Props) {
     setCaption('');
     setTyping(true);
 
-    const talk = Animated.loop(
-      Animated.sequence([
-        Animated.timing(mouthH, { toValue: 24, duration: 110, useNativeDriver: false }),
-        Animated.timing(mouthH, { toValue: 4,  duration: 110, useNativeDriver: false }),
-      ]),
-    );
-    talk.start();
+    // Organic "talking" mouth: each syllable opens to a random height for a
+    // random short beat, chained recursively so it never repeats the same
+    // cadence — looks like real speech rather than a stiff metronome.
+    let talking = true;
+    const animateMouth = () => {
+      if (!talking) return;
+      Animated.timing(mouthH, {
+        toValue: 6 + Math.random() * 18,   // 6–24 px open
+        duration: 70 + Math.random() * 90, // 70–160 ms per beat
+        useNativeDriver: false,
+      }).start(({ finished }) => {
+        if (finished && talking) animateMouth();
+      });
+    };
+    animateMouth();
+
+    const closeMouth = () => {
+      talking = false;
+      Animated.timing(mouthH, { toValue: 2, duration: 120, useNativeDriver: false }).start();
+    };
 
     // Speak the line in a robotic voice (only if screen is focused)
     Speech.stop();
@@ -133,8 +146,7 @@ export default function HomeScreen({ navigation }: Props) {
       setCaption(line.slice(0, i));
       if (i >= line.length) {
         clearInterval(iv);
-        talk.stop();
-        Animated.timing(mouthH, { toValue: 2, duration: 100, useNativeDriver: false }).start();
+        closeMouth();
         setTyping(false);
         nextLineTid.current = setTimeout(() => {
           if (active.current) setLineIndex(p => (p + 1) % LINES.length);
@@ -145,7 +157,7 @@ export default function HomeScreen({ navigation }: Props) {
     return () => {
       clearInterval(iv);
       if (nextLineTid.current) clearTimeout(nextLineTid.current);
-      talk.stop();
+      talking = false;
       Speech.stop();
     };
   }, [lineIndex, restartKey]);

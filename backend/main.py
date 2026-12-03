@@ -1,6 +1,6 @@
 """
-HaircutAI Face Swap API
------------------------
+GuntingLab Face Swap API
+------------------------
 Run:  uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 Docs: http://localhost:8000/docs
 """
@@ -20,7 +20,7 @@ from face_swap import FaceSwapper
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="HaircutAI Face Swap API", version="1.0.0")
+app = FastAPI(title="GuntingLab Face Swap API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

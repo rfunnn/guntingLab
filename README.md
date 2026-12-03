@@ -1,4 +1,4 @@
-# HaircutAI
+# GuntingLab
 
 A React Native (Expo) app that previews 77 men's hairstyles on your face using AI. Take a selfie — the app face-swaps your face onto pre-generated hairstyle templates instantly. Tap any result to view it from 4 angles (front, right, back, left).
 
@@ -92,7 +92,7 @@ View360Screen
 ## Project Structure
 
 ```
-haircut-ai/
+guntinglab/
 ├── App.tsx
 ├── .env                          # API keys + backend URL (git-ignored)
 ├── .env.example
@@ -139,8 +139,8 @@ haircut-ai/
 ### 1. Install app dependencies
 
 ```bash
-git clone https://github.com/rfunnn/haircutAI.git
-cd haircut-ai
+git clone https://github.com/rfunnn/guntinglab.git guntinglab
+cd guntinglab
 npm install
 ```
 
@@ -223,7 +223,7 @@ ipconfig        # Windows — look for IPv4 Address under your WiFi adapter
 ### 5. Start the Expo app
 
 ```bash
-cd haircut-ai
+cd guntinglab
 npx expo start
 ```
 
@@ -237,14 +237,14 @@ You need **two terminals** running every time you use the app:
 
 **Terminal 1 — Backend (keep running):**
 ```bash
-cd haircut-ai/backend
+cd guntinglab/backend
 source venv/Scripts/activate
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 **Terminal 2 — Expo (keep running):**
 ```bash
-cd haircut-ai
+cd guntinglab
 npx expo start
 ```
 

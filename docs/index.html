@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HaircutAI — System Documentation</title>
+  <title>GuntingLab — System Documentation</title>
   <style>
     /* ── Reset & tokens ──────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -426,7 +426,7 @@
 <!-- ── Top nav ──────────────────────────────────────────────────────────────── -->
 <nav class="topnav">
   <a class="topnav-logo" href="#overview">
-    ✂️ HaircutAI
+    ✂️ GuntingLab
     <span class="pill">v2.0</span>
   </a>
   <ul class="topnav-links">
@@ -484,7 +484,7 @@
       <div class="hero">
         <div class="hero-glow"></div>
         <div class="hero-badge">✨ AI-Powered Hairstyle Preview</div>
-        <h1>HaircutAI<br>System Documentation</h1>
+        <h1>GuntingLab<br>System Documentation</h1>
         <p>A React Native (Expo) app that lets users preview men's hairstyles on their own face.
            Upload a selfie, tap any style, and see a photorealistic result — including 360° angles.</p>
       </div>
@@ -735,7 +735,7 @@
     <section id="file-structure">
       <h2>File Structure</h2>
       <div class="tree">
-<span class="dir">haircut-ai/</span>
+<span class="dir">guntinglab/</span>
 ├── <span class="dir">backend/</span>                      <span class="dim"># Python FastAPI server</span>
 │   ├── <span class="new">main.py</span>                   <span class="dim"># API endpoints: /swap, /swap-batch, /templates</span>
 │   ├── <span class="new">face_swap.py</span>              <span class="dim"># InsightFace wrapper (lazy-loaded models)</span>
@@ -1074,8 +1074,8 @@ python scripts/generate_templates.py \
           <div class="step-num">1</div>
           <div class="step-body">
             <div class="step-title">Clone &amp; install mobile dependencies</div>
-            <pre><code>git clone https://github.com/rfunnn/haircutAI.git
-cd haircutAI
+            <pre><code>git clone https://github.com/rfunnn/guntinglab.git guntinglab
+cd guntinglab
 npm install</code></pre>
           </div>
         </div>
@@ -1161,7 +1161,7 @@ source venv/Scripts/activate
 uvicorn main:app --host 0.0.0.0 --port 8000</code></pre>
             <p>Verify: open <code>http://localhost:8000/health</code> → <code>{"status":"ok"}</code></p>
             <p><strong>Terminal 2 — Expo:</strong></p>
-            <pre><code>cd haircut-ai        <span class="comment"># project root</span>
+            <pre><code>cd guntinglab        <span class="comment"># project root</span>
 npx expo start</code></pre>
             <p>Scan the QR code with Expo Go. Both terminals must stay open the entire time
                the app is in use. If your PC's IP changes, update <code>.env</code> and
@@ -1293,7 +1293,7 @@ npx expo start</code></pre>
     <div style="margin-top:64px; padding-top:24px; border-top:1px solid var(--border);
                 display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div style="color:var(--text-muted); font-size:13px;">
-        HaircutAI &nbsp;·&nbsp; Expo SDK 58 &nbsp;·&nbsp; Gemini nano-banana-2.1 &nbsp;·&nbsp; InsightFace
+        GuntingLab &nbsp;·&nbsp; Expo SDK 58 &nbsp;·&nbsp; Gemini nano-banana-2.1 &nbsp;·&nbsp; InsightFace
       </div>
       <div style="color:var(--text-muted); font-size:13px;">
         Last updated: December 2026

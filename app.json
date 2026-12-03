@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "HaircutAI",
-    "slug": "haircut-ai",
+    "name": "GuntingLab",
+    "slug": "guntinglab",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -37,7 +37,7 @@
         "android.permission.READ_MEDIA_AUDIO"
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.haircutai"
+      "package": "com.anonymous.guntinglab"
     },
     "web": {
       "favicon": "./assets/favicon.png"

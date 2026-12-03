@@ -1,4 +1,9 @@
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
+
+// expo-file-system has no persistent backing on web (documentDirectory is null
+// and reads on blob URLs hang), so the on-disk cache is disabled there.
+const IS_WEB = Platform.OS === 'web';
 
 const CACHE_DIR = `${FileSystem.documentDirectory}haircuts/`;
 
@@ -17,6 +22,7 @@ function djb2(str: string): string {
  * Reads the first 3 KB of base64 — fast but unique enough per photo.
  */
 export async function deriveSelfieKey(selfieUri: string): Promise<string> {
+  if (IS_WEB) return djb2(selfieUri.slice(0, 3072)); // hash the URL; no FS read
   const b64 = await FileSystem.readAsStringAsync(selfieUri, {
     encoding: FileSystem.EncodingType.Base64,
   });
@@ -34,6 +40,7 @@ export async function getCached(
   selfieKey: string,
   styleId: string,
 ): Promise<string | null> {
+  if (IS_WEB) return null;
   const path = cachePath(selfieKey, styleId);
   const info = await FileSystem.getInfoAsync(path);
   return info.exists ? path : null;
@@ -47,6 +54,7 @@ export async function loadAllCached(
   selfieKey: string,
   styleIds: string[],
 ): Promise<Record<string, string>> {
+  if (IS_WEB) return {};
   const hits: Record<string, string> = {};
   await Promise.all(
     styleIds.map(async (id) => {
@@ -67,6 +75,7 @@ export async function saveToCache(
   styleId: string,
   imageUri: string,
 ): Promise<string> {
+  if (IS_WEB) return imageUri; // nothing to persist on web — keep the session URI
   const dir = `${CACHE_DIR}${selfieKey}/`;
   const dirInfo = await FileSystem.getInfoAsync(dir);
   if (!dirInfo.exists) {
@@ -82,6 +91,7 @@ export async function saveToCache(
  * Useful for a "clear cache" option in settings.
  */
 export async function clearAllCached(): Promise<void> {
+  if (IS_WEB) return;
   const info = await FileSystem.getInfoAsync(CACHE_DIR);
   if (info.exists) {
     await FileSystem.deleteAsync(CACHE_DIR, { idempotent: true });

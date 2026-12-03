@@ -65,7 +65,8 @@ export default function GalleryScreen({ navigation, route }: Props) {
   const [cacheReady, setCacheReady] = useState(false);
 
   useEffect(() => {
-    initCache().then(() => {
+    initCache().catch(() => {}).then(() => {
+      if (cancelled.current) return;
       setCacheReady(true);
       generateAll();
     });

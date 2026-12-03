@@ -33,18 +33,22 @@ export default function HomeScreen({ navigation }: Props) {
   const mouthH      = useRef(new Animated.Value(2)).current;
   const scanAnim    = useRef(new Animated.Value(0)).current;
 
-  const active      = useRef(true);   // false once user navigates away
+  const active      = useRef(true);
   const nextLineTid = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [lineIndex, setLineIndex]   = useState(0);
+  const [lineIndex,  setLineIndex]  = useState(0);
+  const [restartKey, setRestartKey] = useState(0); // increments each time screen focuses
   const [caption, setCaption]       = useState('');
   const [typing, setTyping]         = useState(false);
 
-  // Stop speech immediately when screen loses focus (user navigated away)
   useFocusEffect(
     React.useCallback(() => {
+      // Screen came into focus — restart robot from line 0
       active.current = true;
+      setLineIndex(0);
+      setRestartKey(k => k + 1);
       return () => {
+        // Screen lost focus — kill speech and pending timer immediately
         active.current = false;
         if (nextLineTid.current) clearTimeout(nextLineTid.current);
         Speech.stop();
@@ -144,7 +148,7 @@ export default function HomeScreen({ navigation }: Props) {
       talk.stop();
       Speech.stop();
     };
-  }, [lineIndex]);
+  }, [lineIndex, restartKey]);
 
   const scanTranslate = scanAnim.interpolate({
     inputRange: [0, 1],

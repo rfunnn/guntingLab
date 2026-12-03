@@ -8,8 +8,8 @@ const PREF_FILE = `${FileSystem.documentDirectory}voice_pref.json`;
 // expo-speech exposes no gender field and most devices ship a single TTS
 // voice, so we differentiate the robot by pitch — reliable on every device.
 export const VOICE_PRESETS: Record<VoiceGender, { pitch: number; rate: number }> = {
-  man:   { pitch: 0.7,  rate: 0.9 },
-  woman: { pitch: 1.35, rate: 0.95 },
+  man:   { pitch: 0.5,  rate: 0.95 },
+  woman: { pitch: 1.2, rate: 0.95 },
 };
 
 let _gender: VoiceGender = 'man';

@@ -471,6 +471,7 @@
     <div class="sidebar-section">
       <div class="sidebar-title">Operations</div>
       <a href="#setup">Setup Guide</a>
+      <a href="#build-apk">Build &amp; Deploy APK</a>
       <a href="#cost">Cost Analysis</a>
       <a href="#roadmap">Roadmap</a>
     </div>
@@ -1169,6 +1170,85 @@ npx expo start</code></pre>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ── Build & Deploy APK ────────────────────────────────────────────────── -->
+    <section id="build-apk">
+      <h2>Build &amp; Deploy APK</h2>
+      <p>Standalone Android APKs are built in the cloud with <strong>EAS Build</strong>.
+         Build profiles live in <code>eas.json</code>. The <code>preview</code> profile produces a
+         directly-installable APK that points at the <strong>production</strong> backend
+         (<code>EXPO_PUBLIC_BACKEND_URL</code> is injected from the profile's <code>env</code> block —
+         your local <code>.env</code> is ignored for EAS builds).</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Log in to EAS (one-time)</div>
+            <pre><code><span class="comment"># Confirm you're logged in</span>
+npx eas-cli whoami
+
+<span class="comment"># If not, log in</span>
+npx eas-cli login</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Bump the version (recommended)</div>
+            <p>Edit <code>expo.version</code> in <code>app.json</code> (e.g. <code>1.0.0</code> → <code>1.0.1</code>)
+               so installs can be told apart. Then commit:</p>
+            <pre><code>git add -A
+git commit -m "release: v1.0.1"
+git push</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Trigger the preview APK build</div>
+            <pre><code>npx eas-cli build -p android --profile preview</code></pre>
+            <p>Add <code>--no-wait</code> to return immediately instead of streaming logs
+               (the build keeps running in the cloud). The build uses the remote Android
+               keystore already stored on the Expo servers.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Download &amp; distribute</div>
+            <p>When the build finishes, EAS prints a download URL. You can also grab it any time from:</p>
+            <pre><code><span class="comment"># List recent builds + their download links</span>
+npx eas-cli build:list --platform android --limit 5</code></pre>
+            <p>Or open the dashboard at
+               <code>expo.dev/accounts/arfan.azman/projects/guntinglab/builds</code>.
+               Download the <code>.apk</code> and share it (install allows "unknown sources").</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-body">
+          <strong>Need a different backend?</strong> The APK's backend URL is baked in at build time
+          from <code>eas.json</code> → <code>build.preview.env.EXPO_PUBLIC_BACKEND_URL</code>.
+          Change it there and rebuild — editing <code>.env</code> has no effect on EAS builds.
+        </div>
+      </div>
+
+      <h3>Build profiles</h3>
+      <table>
+        <thead><tr><th>Profile</th><th>Output</th><th>Backend URL</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>development</code></td><td>Dev-client APK</td><td>from local <code>.env</code></td><td>Debug build with Metro</td></tr>
+          <tr><td><code>preview</code></td><td>Standalone APK</td><td>production (in <code>eas.json</code>)</td><td>Share / sideload for testing</td></tr>
+          <tr><td><code>production</code></td><td>AAB (app bundle)</td><td>production</td><td>Play Store submission</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- ── Cost Analysis ─────────────────────────────────────────────────────── -->

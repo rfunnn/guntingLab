@@ -141,10 +141,23 @@ def generate_template(
     style_desc: str,
     angle: str,
     model_photo_b64: str | None,
+    reference_b64: str | None = None,
 ) -> bytes:
     angle_desc = ANGLE_PROMPTS[angle]
 
-    if model_photo_b64:
+    if reference_b64:
+        # Same person as the style's front template, only the camera moves.
+        prompt = (
+            f"This photo shows a person with {style_desc}. Create a new photo of the exact "
+            f"same person: same face, same skin tone, same hair colour, same hairstyle shape "
+            f"and length, same clothing, same plain background and same soft studio lighting. "
+            f"Change only the camera angle to show the {angle_desc}. Photorealistic result."
+        )
+        body_input = [
+            {"type": "text",  "text": prompt},
+            {"type": "image", "data": reference_b64, "mime_type": "image/jpeg"},
+        ]
+    elif model_photo_b64:
         prompt = (
             f"Edit this portrait photo: change only the person's hairstyle to {style_desc}. "
             f"Show the {angle_desc}. Keep the face, skin tone, facial features, background, "
@@ -213,11 +226,20 @@ def main() -> int:
     parser.add_argument("--styles",      default=None,    help="Comma-separated style IDs (default: all)")
     parser.add_argument("--output-dir",  default=str(Path(__file__).parent.parent / "backend" / "templates"),
                         help="Root output directory (default: ../backend/templates)")
+    parser.add_argument("--reference-front", action="store_true",
+                        help="Generate non-front angles from each style's front template "
+                             "(same person, hair and lighting across angles)")
+    parser.add_argument("--front-dir",   default=str(Path(__file__).parent.parent / "backend" / "templates" / "front"),
+                        help="Where to read front templates for --reference-front")
+    parser.add_argument("--force",       action="store_true",
+                        help="Regenerate even if the output file already exists")
+    parser.add_argument("--dry-run",     action="store_true",
+                        help="Only list which templates are missing; no API calls")
     args = parser.parse_args()
 
     global GEMINI_KEY
     GEMINI_KEY = args.key
-    if not GEMINI_KEY:
+    if not GEMINI_KEY and not args.dry_run:
         print("Error: provide --key YOUR_GEMINI_KEY or set GEMINI_KEY env var.", file=sys.stderr)
         return 1
 
@@ -241,6 +263,15 @@ def main() -> int:
             return 1
 
     out_root = Path(args.output_dir)
+
+    if args.dry_run:
+        for angle in angles:
+            missing = [s for s in styles_to_run if not (out_root / angle / f"{s}.jpg").exists()]
+            print(f"{angle}: {len(styles_to_run) - len(missing)} present, {len(missing)} missing")
+            if missing:
+                print("  " + ", ".join(missing))
+        return 0
+
     for angle in angles:
         (out_root / angle).mkdir(parents=True, exist_ok=True)
 
@@ -263,14 +294,27 @@ def main() -> int:
             out_path = out_root / angle / f"{style_id}.jpg"
             tag = f"[{done}/{total}] {style_id}/{angle}"
 
-            if out_path.exists():
+            if out_path.exists() and not args.force:
                 print(f"  skip  {tag}")
                 continue
 
+            reference_b64: str | None = None
+            if args.reference_front and angle != "front":
+                ref = Path(args.front_dir) / f"{style_id}.jpg"
+                if not ref.exists():
+                    print(f"  FAILED {tag} — no front template at {ref}")
+                    failed.append(f"{style_id}/{angle}")
+                    continue
+                reference_b64 = base64.b64encode(ref.read_bytes()).decode()
+
             try:
                 print(f"  gen   {tag}...", end=" ", flush=True)
-                img_bytes = generate_template(style_desc, angle, model_photo_b64)
-                out_path.write_bytes(img_bytes)
+                img_bytes = generate_template(style_desc, angle, model_photo_b64, reference_b64)
+                # Write atomically so an interrupted run never leaves a partial
+                # file that later runs would wrongly skip.
+                tmp_path = out_path.with_suffix(".jpg.tmp")
+                tmp_path.write_bytes(img_bytes)
+                tmp_path.replace(out_path)
                 print(f"ok  ({len(img_bytes) // 1024} KB)")
             except Exception as exc:
                 print(f"FAILED — {exc}")

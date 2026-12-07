@@ -9,3 +9,9 @@ models/
 *.onnx
 
 # Template images are committed so the VPS doesn't need to regenerate them
+
+# Partial writes from scripts/generate_templates.py
+*.jpg.tmp
+
+# Untouched Gemini originals kept by scripts/normalize_backgrounds.py
+templates_original/

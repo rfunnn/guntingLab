@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GuntingLab — Try the cut before the cut</title>
+<meta name="description" content="See 77 men's hairstyles on your own face before you sit in the chair. Snap a selfie, browse every style, and spin each look in 360°.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="GuntingLab — Try the cut before the cut">
+<meta property="og:description" content="77 hairstyles on your own face. Spin every look in 360°.">
+<meta property="og:image" content="https://guntinglab.my/assets/spin/pompadour_front.webp">
+<meta property="og:url" content="https://guntinglab.my/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0A0F; --bg2:#101018; --card:#14141C; --card2:#1C1C28; --line:#2A2A3C;
+  --ink:#F5F5FF; --muted:#9494B0; --dim:#6B6B88;
+  --violet:#7C3AED; --lilac:#A78BFA; --glow:rgba(124,58,237,.35); --red:#FF4D6D;
+  --display:'Big Shoulders Display', Impact, sans-serif;
+  --body:'Instrument Sans', system-ui, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, monospace;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--violet);color:#fff}
+
+/* grain + ambient light */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.aurora{position:fixed;inset:-20vh -10vw auto;height:120vh;pointer-events:none;z-index:-1;
+  background:radial-gradient(40vw 40vw at 75% 20%,rgba(124,58,237,.22),transparent 60%),radial-gradient(30vw 30vw at 10% 70%,rgba(167,139,250,.10),transparent 60%)}
+
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--pad)}
+section{position:relative}
+
+/* barber pole */
+.pole{width:10px;height:34px;border-radius:6px;overflow:hidden;position:relative;box-shadow:0 0 0 2px var(--line),0 0 18px var(--glow)}
+.pole::before{content:"";position:absolute;inset:-40px 0;background:repeating-linear-gradient(135deg,var(--lilac) 0 6px,var(--ink) 6px 12px,var(--red) 12px 18px,var(--ink) 18px 24px);animation:pole 1.4s linear infinite}
+@keyframes pole{to{transform:translateY(34px)}}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(10,10,15,.72);backdrop-filter:blur(14px);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+.brand b{color:var(--lilac);font-weight:900}
+.links{display:flex;gap:34px;font-size:15px;color:var(--muted)}
+.links a{transition:color .2s}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s;cursor:pointer;border:0;font-family:var(--body)}
+.btn-primary{background:var(--violet);color:#fff;box-shadow:0 10px 30px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(124,58,237,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{border-color:var(--lilac)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+.lang button{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em;padding:7px 12px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+@media (max-width:860px){.links{display:none}}
+@media (max-width:480px){.nav-right .btn-primary{display:none}}
+
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px;padding-top:110px;padding-bottom:60px}
+.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:26px}
+.eyebrow i{font-style:normal;color:var(--dim);font-family:var(--mono);font-size:12px}
+h1{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.86;font-size:clamp(64px,9.6vw,148px);letter-spacing:-.01em}
+h1 .line{display:block;overflow:hidden}
+h1 .line span{display:block;transform:translateY(105%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+h1 .line:nth-child(2) span{animation-delay:.08s}
+h1 .line:nth-child(3) span{animation-delay:.16s}
+h1 .outline{color:transparent;-webkit-text-stroke:2px var(--lilac)}
+@keyframes rise{to{transform:none}}
+.lede{max-width:520px;color:var(--muted);font-size:clamp(17px,1.4vw,20px);margin:30px 0 36px;opacity:0;animation:fade 1s .45s forwards}
+.lede strong{color:var(--ink);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;opacity:0;animation:fade 1s .6s forwards}
+.stats{display:flex;gap:clamp(22px,4vw,48px);margin-top:52px;opacity:0;animation:fade 1s .75s forwards}
+.stats div{border-left:1px solid var(--line);padding-left:16px}
+.stats b{display:block;font-family:var(--display);font-weight:800;font-size:44px;line-height:1}
+.stats span{font-size:13px;color:var(--dim)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 3D head */
+.stage-wrap{position:relative;display:grid;place-items:center;opacity:0;animation:fade 1.2s .3s forwards}
+.stage{--w:clamp(250px,30vw,420px);width:var(--w);height:calc(var(--w)*1.25);perspective:1500px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;position:relative}
+.stage:active{cursor:grabbing}
+.tilt{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.prism{width:var(--w);height:var(--w);position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:inset 0 0 0 1px rgba(167,139,250,.35);background:var(--card)}
+.face img{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .35s}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 35%,transparent 70%,rgba(124,58,237,.25));pointer-events:none}
+.f0{transform:translateZ(calc(var(--w)/2))}
+.f1{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.f2{transform:rotateY(180deg) translateZ(calc(var(--w)/2))}
+.f3{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.floor{position:absolute;bottom:0;left:50%;width:120%;height:60px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(124,58,237,.55),transparent);filter:blur(10px)}
+.ring{position:absolute;left:50%;top:44%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%) rotateX(76deg);border-radius:50%;border:1px dashed rgba(167,139,250,.35);pointer-events:none}
+.ring::before{content:"";position:absolute;inset:8%;border-radius:50%;border:1px solid rgba(167,139,250,.15)}
+.hud{position:absolute;display:flex;flex-direction:column;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);pointer-events:none}
+.hud b{font-family:var(--display);font-size:38px;font-weight:800;color:var(--ink);letter-spacing:0;line-height:1}
+.hud-tl{top:2%;left:-14%}
+.hud-br{bottom:9%;right:-12%;text-align:right}
+.chip{position:absolute;padding:8px 14px;border-radius:999px;background:rgba(20,20,28,.75);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:13px;white-space:nowrap;pointer-events:none;transition:transform .2s ease-out}
+.chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lilac);margin-right:8px;vertical-align:1px}
+.switch{display:flex;gap:8px;margin-top:22px;position:relative;z-index:2}
+.switch button{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.switch button.on,.switch button:hover{color:var(--ink);border-color:var(--lilac);background:rgba(124,58,237,.15)}
+.drag-hint{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;padding-top:100px}
+  .stage-wrap{order:-1;margin-bottom:10px}
+  .hud-tl{left:-4%}.hud-br{right:-2%}
+  .chip{display:none}
+}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;background:var(--bg2);transform:rotate(-1.6deg);margin:40px -2vw}
+.track{display:flex;width:max-content;animation:scroll 60s linear infinite}
+.track.rev{animation-direction:reverse;animation-duration:70s;margin-top:10px}
+.track span{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(28px,3.4vw,46px);padding:0 22px;white-space:nowrap;color:var(--ink)}
+.track span:nth-child(even){color:transparent;-webkit-text-stroke:1.5px var(--dim)}
+.track span::after{content:"✂";font-size:.5em;color:var(--lilac);margin-left:44px;vertical-align:.4em;-webkit-text-stroke:0}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* section heads */
+.sec{padding:clamp(90px,12vw,160px) 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:64px}
+h2{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;font-size:clamp(46px,6.4vw,96px)}
+h2 em{font-style:normal;color:var(--lilac)}
+.sec-head p{color:var(--muted);max-width:460px;justify-self:end}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr}.sec-head p{justify-self:start}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;perspective:1200px}
+.card{position:relative;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:24px;padding:34px;transform-style:preserve-3d;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.card:hover{border-color:rgba(167,139,250,.5)}
+.card .num{font-family:var(--display);font-size:120px;font-weight:900;line-height:.8;color:transparent;-webkit-text-stroke:1.5px var(--line);position:absolute;top:22px;right:26px;transform:translateZ(30px)}
+.card .icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:rgba(124,58,237,.14);border:1px solid rgba(167,139,250,.3);margin-bottom:60px;transform:translateZ(50px)}
+.card h3{font-family:var(--display);font-size:34px;font-weight:800;text-transform:uppercase;line-height:1;margin-bottom:12px;transform:translateZ(40px)}
+.card p{color:var(--muted);font-size:16px;transform:translateZ(25px)}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+
+/* 3D wall */
+.wall-sec{overflow:hidden}
+.wall-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center}
+.cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.cats span{padding:10px 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--muted);background:rgba(255,255,255,.015);transition:all .2s}
+.cats span i{font-style:normal}
+.cats span b{color:var(--ink);font-family:var(--mono);font-weight:500;margin-left:6px;font-size:12px}
+.cats span:hover{border-color:var(--lilac);color:var(--ink);transform:translateY(-2px)}
+.wall{height:720px;perspective:1600px;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+.wall-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;transform:rotateX(24deg) rotateZ(-10deg) rotateY(-14deg) translateY(-10%);transform-style:preserve-3d}
+.col{display:flex;flex-direction:column;gap:16px;animation:colup 40s linear infinite}
+.col:nth-child(2){animation-direction:reverse;animation-duration:46s}
+.col:nth-child(3){animation-duration:52s}
+@keyframes colup{to{transform:translateY(-50%)}}
+.tile{border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line);aspect-ratio:1;background:var(--card)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile figcaption{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(10,10,15,.75);backdrop-filter:blur(6px);font-size:12px;font-weight:600}
+@media (max-width:960px){.wall-grid{grid-template-columns:1fr}.wall{height:520px}}
+
+/* phone + features */
+.feat-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,90px);align-items:center}
+.phone-stage{perspective:1400px;display:grid;place-items:center;padding:20px 0}
+.phone{width:300px;height:620px;border-radius:46px;background:#050508;padding:12px;position:relative;
+  box-shadow:0 0 0 2px #2a2a3c,0 0 0 9px #14141c,0 0 0 10px #2a2a3c,0 60px 100px -30px rgba(124,58,237,.55);
+  transform:rotateY(-22deg) rotateX(8deg) rotateZ(2deg);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.phone:hover{transform:rotateY(-6deg) rotateX(2deg)}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);position:relative}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:20px;background:#000;z-index:3}
+.app-top{padding:48px 18px 10px;position:relative;z-index:2;background:linear-gradient(var(--bg) 80%,transparent)}
+.app-top small{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--lilac)}
+.app-top h4{font-family:var(--display);font-size:26px;font-weight:800;text-transform:uppercase;line-height:1.05}
+.prog{height:5px;border-radius:5px;background:var(--card2);margin:10px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--violet),var(--lilac));animation:prog 6s ease-in-out infinite alternate}
+@keyframes prog{to{width:96%}}
+.app-top p{font-size:10px;color:var(--dim)}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px;animation:appscroll 16s ease-in-out infinite alternate}
+@keyframes appscroll{to{transform:translateY(-38%)}}
+.app-card{border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.app-card img{aspect-ratio:1;object-fit:cover;width:100%}
+.app-card span{display:block;font-size:10px;font-weight:600;padding:5px 8px}
+.app-card.loading img{filter:blur(8px) grayscale(1) brightness(.5)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.feat{padding:24px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.feat:hover{transform:translateY(-4px);border-color:rgba(167,139,250,.45)}
+.feat svg{margin-bottom:16px}
+.feat h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.feat p{font-size:14.5px;color:var(--muted);line-height:1.55}
+@media (max-width:960px){.feat-grid{grid-template-columns:1fr}.phone{transform:rotateY(-12deg) rotateX(4deg)}}
+@media (max-width:560px){.feats{grid-template-columns:1fr}}
+
+/* barbers */
+.barber{border:1px solid var(--line);border-radius:32px;padding:clamp(34px,6vw,80px);background:
+  radial-gradient(60% 90% at 100% 0%,rgba(124,58,237,.25),transparent 60%),linear-gradient(180deg,var(--card),var(--bg2));
+  display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:center;overflow:hidden;position:relative}
+.barber ul{list-style:none;display:grid;gap:18px}
+.barber li{display:flex;gap:14px;color:var(--muted)}
+.barber li b{color:var(--ink);display:block;font-weight:600}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(124,58,237,.18);color:var(--lilac);font-size:13px;margin-top:2px}
+.bubble{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 22px 6px;padding:22px 24px;font-family:var(--mono);font-size:14px;color:var(--ink);width:min(380px,100%);min-height:150px;box-shadow:0 30px 60px -30px var(--glow)}
+.bubble small{display:block;color:var(--lilac);font-size:11px;letter-spacing:.14em;margin-bottom:10px}
+.caret{display:inline-block;width:8px;height:16px;background:var(--lilac);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wave{display:flex;gap:4px;align-items:center;height:30px;margin-top:16px}
+.wave i{width:4px;border-radius:4px;background:var(--lilac);animation:wave 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}.wave i:nth-child(6){animation-delay:.5s}
+@keyframes wave{0%,100%{height:6px}50%{height:28px}}
+@media (max-width:900px){.barber{grid-template-columns:1fr}}
+
+/* privacy + faq */
+.two{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(30px,6vw,90px)}
+.privacy{display:grid;gap:14px;margin-top:30px}
+.privacy div{display:flex;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:15px;color:var(--muted)}
+.privacy div b{color:var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:22px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font-size:19px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--lilac);font-size:22px;line-height:1;transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin-top:12px;max-width:640px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+
+/* download */
+.dl{text-align:center;padding:clamp(100px,14vw,190px) 0;position:relative;overflow:hidden}
+.dl h2{font-size:clamp(60px,11vw,180px)}
+.dl p{color:var(--muted);max-width:520px;margin:24px auto 40px}
+.dl .cta-row{justify-content:center;opacity:1;animation:none}
+.dl small{display:block;margin-top:22px;color:var(--dim);font-size:13px}
+.big-ring{position:absolute;left:50%;top:50%;width:min(1100px,140vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:1px solid var(--line);z-index:-1}
+.big-ring::before,.big-ring::after{content:"";position:absolute;border-radius:50%;border:1px solid var(--line)}
+.big-ring::before{inset:12%}.big-ring::after{inset:26%;border-color:rgba(124,58,237,.35);box-shadow:0 0 120px rgba(124,58,237,.25)}
+.big-ring i{position:absolute;inset:0;border-radius:50%;animation:spin 22s linear infinite}
+.big-ring i::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--lilac);box-shadow:0 0 18px var(--lilac)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+
+/* scroll reveal (uses `translate` so it doesn't fight 3D transforms) */
+.rv{opacity:0;translate:0 40px;transition:opacity .9s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1),transform .25s ease-out,border-color .3s}
+.rv.in{opacity:1;translate:0 0}
+.rv.d1{transition-delay:.1s,.1s,0s,0s}.rv.d2{transition-delay:.2s,.2s,0s,0s}.rv.d3{transition-delay:.3s,.3s,0s,0s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
+  h1 .line span{transform:none}
+  .rv{opacity:1;translate:none}
+}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="brand"><span class="pole"></span>Gunting<b>Lab</b></a>
+    <div class="links">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#styles" data-i18n="nav.styles">Styles</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#barbers" data-i18n="nav.barbers">For barbers</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </div>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="Language / Bahasa">
+        <button type="button" data-lang="ms" aria-pressed="true" title="Bahasa Melayu">BM</button>
+        <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
+      <a href="#download" class="btn btn-primary" data-i18n="nav.cta">Get the app</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="wrap hero">
+  <div>
+    <div class="eyebrow"><span class="mono" data-i18n="hero.eyebrow">AI hairstyle preview</span><i data-i18n="hero.def">gun·ting (n.) — Malay for scissors</i></div>
+    <h1>
+      <span class="line"><span data-i18n="hero.h1a">Try the cut</span></span>
+      <span class="line"><span class="outline" data-i18n="hero.h1b">before</span></span>
+      <span class="line"><span data-i18n="hero.h1c">the cut.</span></span>
+    </h1>
+    <p class="lede" data-i18n="hero.lede">Snap one selfie and see yourself in <strong>77 men's hairstyles</strong>, from a clean buzz to box braids. Then <strong>spin any look in 360°</strong> so you know how it sits from every side before the clippers come out.</p>
+    <div class="cta-row">
+      <a href="#download" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+        <span data-i18n="hero.cta">Download for Android</span>
+      </a>
+      <a href="#how" class="btn btn-ghost" data-i18n="hero.cta2">See how it works</a>
+    </div>
+    <div class="stats">
+      <div><b data-count="77">77</b><span data-i18n="stat.styles">hairstyles</span></div>
+      <div><b data-count="12">12</b><span data-i18n="stat.cats">categories</span></div>
+      <div><b data-count="360" data-suffix="°">360°</b><span data-i18n="stat.view">view of every look</span></div>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage" aria-label="Drag to rotate the hairstyle preview">
+      <div class="ring"></div>
+      <div class="tilt" id="tilt">
+        <div class="prism" id="prism">
+          <figure class="face f0"><img data-angle="front" alt="Front view" src="assets/spin/pompadour_front.webp"></figure>
+          <figure class="face f1"><img data-angle="right" alt="Right side view" src="assets/spin/pompadour_right.webp"></figure>
+          <figure class="face f2"><img data-angle="back" alt="Back view" src="assets/spin/pompadour_back.webp"></figure>
+          <figure class="face f3"><img data-angle="left" alt="Left side view" src="assets/spin/pompadour_left.webp"></figure>
+        </div>
+      </div>
+      <div class="floor"></div>
+      <div class="hud hud-tl"><span data-i18n="hud.angle">ANGLE</span><b id="deg">000°</b><span id="side">FRONT</span></div>
+      <div class="hud hud-br"><span data-i18n="hud.style">STYLE</span><b id="styleName">Pompadour</b><span id="styleCat">CLASSIC STYLED</span></div>
+      <span class="chip" data-depth="28" style="top:16%;right:-18%" data-i18n="chip.face">Face matched</span>
+      <span class="chip" data-depth="-22" style="bottom:28%;left:-22%" data-i18n="chip.angles">4 angles</span>
+    </div>
+    <div class="switch" id="switch">
+      <button class="on" data-style="pompadour" data-name="Pompadour" data-cat="Classic Styled" data-cat-ms="Gaya Klasik">Pompadour</button>
+      <button data-style="afro" data-name="Afro" data-cat="Curly &amp; Textured" data-cat-ms="Kerinting &amp; Bertekstur">Afro</button>
+      <button data-style="mohawk" data-name="Mohawk" data-cat="Mohawk &amp; Punk" data-cat-ms="Mohawk &amp; Punk">Mohawk</button>
+    </div>
+    <div class="drag-hint" data-i18n="hero.drag">← Drag to spin →</div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="track" id="t1"></div>
+  <div class="track rev" id="t2"></div>
+</div>
+
+<!-- HOW -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="rv" data-i18n="how.h2">Three taps.<br><em>Zero regrets.</em></h2>
+      <p class="rv d1" data-i18n="how.p">No more pointing at a photo of a stranger and hoping. GuntingLab puts every style on your face, so you and your barber are looking at the same thing.</p>
+    </div>
+    <div class="steps">
+      <article class="card rv" data-tilt>
+        <span class="num">01</span>
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <h3 data-i18n="s1.h">Snap a selfie</h3>
+        <p data-i18n="s1.p">Take a photo or pick one from your gallery. A clear, front-facing shot gives the best match.</p>
+      </article>
+      <article class="card rv d1" data-tilt>
+        <span class="num">02</span>
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
+        <h3 data-i18n="s2.h">Browse 77 styles</h3>
+        <p data-i18n="s2.p">AI places your face onto every hairstyle. Cards fill in as they're ready. Tap any one to jump it to the front of the queue.</p>
+      </article>
+      <article class="card rv d2" data-tilt>
+        <span class="num">03</span>
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+        <h3 data-i18n="s3.h">Spin it 360°</h3>
+        <p data-i18n="s3.p">Open any look to see it from the front, both sides and the back. Save your favourite angle to show your barber.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- STYLES WALL -->
+<section class="sec wall-sec" id="styles">
+  <div class="wrap wall-grid">
+    <div>
+      <span class="mono rv" data-i18n="lib.tag">The library</span>
+      <h2 class="rv" style="margin-top:14px" data-i18n="lib.h2">77 cuts.<br><em>12 families.</em></h2>
+      <p class="rv d1" style="color:var(--muted);margin-top:22px;max-width:460px" data-i18n="lib.p">From barbershop classics to braids and locs. Every style was created for 4 angles, so the 360° view works for all of them.</p>
+      <div class="cats rv d2">
+        <span><i data-i18n="c1">Ultra Short</i><b>4</b></span><span><i data-i18n="c2">Short Classic</i><b>6</b></span><span><i data-i18n="c3">Fades</i><b>9</b></span>
+        <span><i data-i18n="c4">Classic Styled</i><b>7</b></span><span><i data-i18n="c5">Medium Length</i><b>11</b></span><span><i data-i18n="c6">Undercut</i><b>4</b></span>
+        <span><i data-i18n="c7">Long Hair</i><b>6</b></span><span><i data-i18n="c8">Curly &amp; Textured</i><b>10</b></span><span><i data-i18n="c9">Braids &amp; Locs</i><b>8</b></span>
+        <span><i data-i18n="c10">Mohawk &amp; Punk</i><b>4</b></span><span><i data-i18n="c11">Spiky</i><b>2</b></span><span><i data-i18n="c12">Cultural &amp; Specialty</i><b>6</b></span>
+      </div>
+    </div>
+    <div class="wall" aria-hidden="true"><div class="wall-inner" id="wall"></div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="wrap feat-grid">
+    <div class="phone-stage rv">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="app-top">
+            <small data-i18n="ph.tag">YOUR LOOKS</small>
+            <h4 data-i18n="ph.h">Pick your next cut</h4>
+            <div class="prog"><i></i></div>
+            <p data-i18n="ph.p">Generating styles…</p>
+          </div>
+          <div class="app-grid" id="appGrid"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="mono rv" data-i18n="ft.tag">Inside the app</span>
+      <h2 class="rv" style="margin-top:14px" data-i18n="ft.h2">Built for the<br><em>chair, not the lab.</em></h2>
+      <div class="feats">
+        <div class="feat rv"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><h3 data-i18n="f1.h">True 360° view</h3><p data-i18n="f1.p">Front, right, back and left. See the fade line and the crown, not just the fringe.</p></div>
+        <div class="feat rv d1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><h3 data-i18n="f2.h">Talking assistant</h3><p data-i18n="f2.p">A friendly voice guides you through. Choose a male or female voice in settings.</p></div>
+        <div class="feat rv"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3 data-i18n="f3.h">Instant on return</h3><p data-i18n="f3.p">Your results are saved on your phone, so coming back to them is instant.</p></div>
+        <div class="feat rv d1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg><h3 data-i18n="f4.h">Save &amp; show</h3><p data-i18n="f4.p">Save any angle to your camera roll and hand your phone to the barber.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BARBERS -->
+<section class="sec" id="barbers" style="padding-top:0">
+  <div class="wrap">
+    <div class="barber rv">
+      <div>
+        <span class="mono" data-i18n="bb.tag">For barbershops</span>
+        <h2 style="margin:14px 0 30px" data-i18n="bb.h2">Your shop.<br><em>Your welcome.</em></h2>
+        <ul>
+          <li><span class="tick">✓</span><div data-i18n="bb.l1"><b>Greets clients by your shop name</b>The assistant welcomes every client to your barbershop.</div></li>
+          <li><span class="tick">✓</span><div data-i18n="bb.l2"><b>Faster consultations</b>Agree on the cut from a picture of the client, not a guess.</div></li>
+          <li><span class="tick">✓</span><div data-i18n="bb.l3"><b>Upsell with confidence</b>Let clients try a bolder style safely before committing.</div></li>
+        </ul>
+      </div>
+      <div style="display:grid;justify-items:center">
+        <div class="bubble">
+          <small data-i18n="bb.bubble">ASSISTANT · SPEAKING</small>
+          <span id="typed"></span><span class="caret"></span>
+          <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY + FAQ -->
+<section class="sec" id="faq" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <span class="mono rv" data-i18n="pv.tag">Your face, your call</span>
+      <h2 class="rv" style="margin-top:14px" data-i18n="pv.h2">Private<br><em>by design.</em></h2>
+      <div class="privacy">
+        <div class="rv"><span class="tick">✓</span><span data-i18n="pv.1"><b>Not stored on our server.</b> Your selfie is used only to create your previews.</span></div>
+        <div class="rv d1"><span class="tick">✓</span><span data-i18n="pv.2"><b>Results stay on your phone.</b> Your looks are saved on your device, not in an online account.</span></div>
+        <div class="rv d2"><span class="tick">✓</span><span data-i18n="pv.3"><b>No sign-up.</b> Open the app and start. No email, no password.</span></div>
+      </div>
+    </div>
+    <div>
+      <details class="rv" open><summary data-i18n="q1">Which phones does it work on?</summary><p data-i18n="a1">GuntingLab is available for Android now. An iPhone version isn't available yet.</p></details>
+      <details class="rv"><summary data-i18n="q2">What kind of photo works best?</summary><p data-i18n="a2">A clear, well-lit, front-facing selfie with your whole face visible. If the app can't find a face, it will ask you for a clearer photo.</p></details>
+      <details class="rv"><summary data-i18n="q3">How realistic are the previews?</summary><p data-i18n="a3">They're AI-generated previews that give you a strong sense of how a style suits your face shape. Your real hair texture and density can change the final result, so use them to decide with your barber.</p></details>
+      <details class="rv"><summary data-i18n="q4">Do I need an internet connection?</summary><p data-i18n="a4">Yes, to create new previews. Looks you've already generated are saved on your phone and open instantly.</p></details>
+      <details class="rv"><summary data-i18n="q5">Are there styles for women?</summary><p data-i18n="a5">The current library has 77 men's hairstyles. More are on the way.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="dl" id="download">
+  <div class="big-ring"><i></i></div>
+  <div class="wrap">
+    <span class="mono rv" data-i18n="dl.tag">Ready when you are</span>
+    <h2 class="rv" style="margin-top:16px" data-i18n="dl.h2">Find your<br><em>cut.</em></h2>
+    <p class="rv d1" data-i18n="dl.p">Download GuntingLab, snap a selfie, and walk into your next appointment knowing exactly what you want.</p>
+    <div class="cta-row rv d2">
+      <!-- Put the APK at /downloads/guntinglab.apk on the server -->
+      <a href="downloads/guntinglab.apk" class="btn btn-primary" download>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.86 3.22a11.5 11.5 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+        <span data-i18n="dl.btn">Download APK for Android</span>
+      </a>
+    </div>
+    <small class="rv d3" data-i18n="dl.note">Android may ask you to allow installs from your browser the first time.</small>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="#" class="brand" style="font-size:20px"><span class="pole" style="height:26px;width:8px"></span>Gunting<b>Lab</b></a>
+    <span>© <span id="yr">2026</span> GuntingLab · guntinglab.my</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── language: Bahasa Melayu by default, English from the page itself ── */
+  const MS = {
+    'meta.title': 'GuntingLab — Cuba dulu sebelum digunting',
+    'meta.desc': 'Lihat 77 gaya rambut lelaki pada wajah anda sendiri sebelum duduk di kerusi gunting. Ambil swafoto, lihat setiap gaya dan putar setiap gaya 360°.',
+    'nav.how': 'Cara guna', 'nav.styles': 'Gaya', 'nav.features': 'Ciri-ciri', 'nav.barbers': 'Untuk kedai gunting', 'nav.faq': 'Soalan lazim',
+    'nav.cta': 'Muat turun',
+    'hero.eyebrow': 'Pratonton gaya rambut AI',
+    'hero.def': 'gun·ting (kk.) — memotong rambut',
+    'hero.h1a': 'Cuba dulu', 'hero.h1b': 'sebelum', 'hero.h1c': 'digunting.',
+    'hero.lede': 'Ambil satu swafoto dan lihat diri anda dalam <strong>77 gaya rambut lelaki</strong>, daripada buzz cut yang kemas hingga box braids. Kemudian <strong>putar mana-mana gaya 360°</strong> supaya anda tahu rupanya dari setiap sudut sebelum mesin gunting mula berbunyi.',
+    'hero.cta': 'Muat turun untuk Android', 'hero.cta2': 'Lihat cara guna',
+    'stat.styles': 'gaya rambut', 'stat.cats': 'kategori', 'stat.view': 'paparan setiap gaya',
+    'hud.angle': 'SUDUT', 'hud.style': 'GAYA', 'chip.face': 'Wajah dipadankan', 'chip.angles': '4 sudut',
+    'hero.drag': '← Seret untuk putar →',
+    'how.h2': 'Tiga sentuhan.<br><em>Tiada penyesalan.</em>',
+    'how.p': 'Tak perlu lagi tunjuk gambar orang lain dan berharap. GuntingLab meletakkan setiap gaya pada wajah anda, jadi anda dan tukang gunting melihat perkara yang sama.',
+    's1.h': 'Ambil swafoto', 's1.p': 'Ambil gambar atau pilih dari galeri. Swafoto yang jelas dan menghadap ke depan memberi hasil terbaik.',
+    's2.h': 'Lihat 77 gaya', 's2.p': 'AI meletakkan wajah anda pada setiap gaya rambut. Setiap kad dipaparkan sebaik sahaja siap. Ketik mana-mana kad untuk mendahulukannya.',
+    's3.h': 'Putar 360°', 's3.p': 'Buka mana-mana gaya untuk melihatnya dari depan, kedua-dua sisi dan belakang. Simpan sudut kegemaran untuk ditunjukkan kepada tukang gunting.',
+    'lib.tag': 'Koleksi gaya', 'lib.h2': '77 gaya.<br><em>12 kategori.</em>',
+    'lib.p': 'Daripada gaya klasik kedai gunting hingga tocang dan locs. Setiap gaya dihasilkan dalam 4 sudut, jadi paparan 360° berfungsi untuk semuanya.',
+    'c1': 'Sangat Pendek', 'c2': 'Klasik Pendek', 'c3': 'Fade', 'c4': 'Gaya Klasik', 'c5': 'Panjang Sederhana', 'c6': 'Undercut',
+    'c7': 'Rambut Panjang', 'c8': 'Kerinting &amp; Bertekstur', 'c9': 'Tocang &amp; Locs', 'c10': 'Mohawk &amp; Punk', 'c11': 'Berpacak', 'c12': 'Budaya &amp; Istimewa',
+    'ph.tag': 'GAYA ANDA', 'ph.h': 'Pilih potongan seterusnya', 'ph.p': 'Menjana gaya…',
+    'ft.tag': 'Dalam aplikasi', 'ft.h2': 'Dibina untuk<br><em>kerusi gunting.</em>',
+    'f1.h': 'Paparan 360° sebenar', 'f1.p': 'Depan, kanan, belakang dan kiri. Lihat garisan fade dan bahagian ubun-ubun, bukan sekadar rambut depan.',
+    'f2.h': 'Pembantu bersuara', 'f2.p': 'Suara mesra membimbing anda. Pilih suara lelaki atau perempuan dalam tetapan.',
+    'f3.h': 'Segera bila kembali', 'f3.p': 'Hasil anda disimpan dalam telefon, jadi ia terbuka serta-merta bila anda kembali.',
+    'f4.h': 'Simpan &amp; tunjuk', 'f4.p': 'Simpan mana-mana sudut ke galeri telefon dan tunjukkan kepada tukang gunting.',
+    'bb.tag': 'Untuk kedai gunting', 'bb.h2': 'Kedai anda.<br><em>Sambutan anda.</em>',
+    'bb.l1': '<b>Sambut pelanggan dengan nama kedai anda</b>Pembantu mengalu-alukan setiap pelanggan ke kedai gunting anda.',
+    'bb.l2': '<b>Konsultasi lebih pantas</b>Setuju tentang potongan berdasarkan gambar pelanggan sendiri, bukan tekaan.',
+    'bb.l3': '<b>Cadangkan gaya baharu dengan yakin</b>Biar pelanggan mencuba gaya yang lebih berani dengan selamat sebelum membuat keputusan.',
+    'bb.bubble': 'PEMBANTU · BERCAKAP',
+    'pv.tag': 'Wajah anda, pilihan anda', 'pv.h2': 'Privasi<br><em>terjamin.</em>',
+    'pv.1': '<b>Tidak disimpan di pelayan kami.</b> Swafoto anda hanya digunakan untuk menghasilkan pratonton.',
+    'pv.2': '<b>Hasil kekal dalam telefon anda.</b> Gaya anda disimpan dalam peranti, bukan dalam akaun dalam talian.',
+    'pv.3': '<b>Tiada pendaftaran.</b> Buka aplikasi dan terus mula. Tiada e-mel, tiada kata laluan.',
+    'q1': 'Telefon apa yang disokong?', 'a1': 'GuntingLab kini tersedia untuk Android. Versi iPhone belum tersedia lagi.',
+    'q2': 'Gambar bagaimana yang terbaik?', 'a2': 'Swafoto yang jelas, cukup cahaya dan menghadap ke depan dengan seluruh wajah kelihatan. Jika aplikasi tidak dapat mengesan wajah, ia akan meminta gambar yang lebih jelas.',
+    'q3': 'Sejauh mana pratonton ini realistik?', 'a3': 'Ia pratonton janaan AI yang memberi gambaran jelas sama ada sesuatu gaya sesuai dengan bentuk wajah anda. Tekstur dan ketebalan rambut sebenar boleh mengubah hasil akhir, jadi gunakannya untuk berbincang dengan tukang gunting.',
+    'q4': 'Perlukah sambungan internet?', 'a4': 'Ya, untuk menghasilkan pratonton baharu. Gaya yang sudah dijana disimpan dalam telefon dan terbuka serta-merta.',
+    'q5': 'Ada gaya untuk wanita?', 'a5': 'Koleksi semasa mempunyai 77 gaya rambut lelaki. Lebih banyak gaya akan datang.',
+    'dl.tag': 'Bila-bila masa anda sedia', 'dl.h2': 'Cari gaya<br><em>anda.</em>',
+    'dl.p': 'Muat turun GuntingLab, ambil swafoto, dan masuk ke temujanji seterusnya dengan tahu apa yang anda mahu.',
+    'dl.btn': 'Muat turun APK untuk Android', 'dl.note': 'Android mungkin meminta anda membenarkan pemasangan daripada pelayar pada kali pertama.',
+  };
+  const i18nNodes = document.querySelectorAll('[data-i18n]');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const EN = { 'meta.title': document.title, 'meta.desc': metaDesc.content };
+  i18nNodes.forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
+  let lang = 'ms';
+  try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'ms'; } catch (e) {}
+  const onLang = [];
+  const setLang = l => {
+    lang = l;
+    const d = l === 'ms' ? MS : EN;
+    i18nNodes.forEach(el => { const v = d[el.dataset.i18n]; if (v != null) el.innerHTML = v; });
+    document.documentElement.lang = l;
+    document.title = d['meta.title'];
+    metaDesc.content = d['meta.desc'];
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    onLang.forEach(fn => fn());
+  };
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  /* nav */
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20), {passive:true});
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* 3D head: steps through the 4 angles, drag to spin, snaps to nearest angle */
+  const stage = document.getElementById('stage'), prism = document.getElementById('prism'), tilt = document.getElementById('tilt');
+  const degEl = document.getElementById('deg'), sideEl = document.getElementById('side');
+  const SIDES = { en: ['FRONT','RIGHT','BACK','LEFT'], ms: ['DEPAN','KANAN','BELAKANG','KIRI'] };
+  let rot = 0, target = 0, dragging = false, startX = 0, startRot = 0, lastInput = 0;
+  const frame = () => {
+    if (!dragging) rot += (target - rot) * 0.075;
+    prism.style.transform = `rotateY(${rot}deg)`;
+    const d = ((Math.round(rot) % 360) + 360) % 360;
+    degEl.textContent = String(d).padStart(3,'0') + '°';
+    sideEl.textContent = SIDES[lang][Math.round(d / 90) % 4];
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  if (!reduce) setInterval(() => { if (!dragging && Date.now() - lastInput > 3500) target += 90; }, 2600);
+  stage.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; startRot = rot; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => {
+    if (dragging) { rot = startRot + (e.clientX - startX) * 0.45; return; }
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    tilt.style.transform = `rotateX(${-y * 14}deg)`;
+    stage.querySelectorAll('[data-depth]').forEach(c => { const k = +c.dataset.depth; c.style.transform = `translate(${x * k}px,${y * k}px)`; });
+  });
+  const end = () => { if (!dragging) return; dragging = false; target = Math.round(rot / 90) * 90; lastInput = Date.now(); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
+
+  /* style switcher */
+  document.getElementById('switch').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#switch button').forEach(x => x.classList.toggle('on', x === b));
+    prism.querySelectorAll('img').forEach(img => {
+      img.style.opacity = 0;
+      setTimeout(() => { img.onload = () => { img.style.opacity = 1; }; img.src = `assets/spin/${b.dataset.style}_${img.dataset.angle}.webp`; }, 250);
+    });
+    document.getElementById('styleName').textContent = b.dataset.name;
+    showCat();
+    lastInput = Date.now();
+  });
+  const showCat = () => {
+    const b = document.querySelector('#switch button.on');
+    document.getElementById('styleCat').textContent = (lang === 'ms' ? b.dataset.catMs : b.dataset.cat).toUpperCase();
+  };
+  onLang.push(showCat);
+  ['afro','mohawk'].forEach(s => ['front','right','back','left'].forEach(a => { new Image().src = `assets/spin/${s}_${a}.webp`; }));
+
+  /* marquee */
+  const NAMES = ['Buzz Cut','Skin Fade','Pompadour','Quiff','French Crop','Curtains','Wolf Cut','Undercut','Man Bun','Afro','Twist Out','Cornrows','Box Braids','Dreadlocks','Mohawk','Two-Block','Mullet','Slick Back','Burst Fade','Edgar Cut','Caesar','Flat Top','Faux Hawk','Ivy League'];
+  const fill = (el, list) => { const html = list.map(n => `<span>${n}</span>`).join(''); el.innerHTML = html + html; };
+  fill(document.getElementById('t1'), NAMES);
+  fill(document.getElementById('t2'), [...NAMES].reverse());
+
+  /* style wall + phone grid */
+  const STYLES = [['buzz_cut','Buzz Cut'],['high_skin_fade','High Skin Fade'],['pompadour','Pompadour'],['quiff','Quiff'],['textured_crop','Textured Crop'],['curtains','Curtains'],['wolf_cut','Wolf Cut'],['undercut','Undercut'],['man_bun','Man Bun'],['afro','Afro'],['twist_out','Twist Out'],['cornrows','Cornrows'],['box_braids','Box Braids'],['dreadlocks','Dreadlocks'],['mohawk','Mohawk'],['two_block','Two-Block'],['mullet','Mullet'],['slick_back','Slick Back'],['french_crop','French Crop'],['burst_fade','Burst Fade'],['coil_out','Coil Out'],['edgar_cut','Edgar Cut'],['long_layers','Long Layers'],['faux_hawk','Faux Hawk']];
+  const tile = ([id, name]) => `<figure class="tile"><img loading="lazy" src="assets/styles/${id}.webp" alt="${name}"><figcaption>${name}</figcaption></figure>`;
+  const wall = document.getElementById('wall');
+  for (let c = 0; c < 3; c++) {
+    const items = STYLES.filter((_, i) => i % 3 === c).map(tile).join('');
+    wall.insertAdjacentHTML('beforeend', `<div class="col">${items}${items}</div>`);
+  }
+  document.getElementById('appGrid').innerHTML = STYLES.slice(0, 14).map(([id, name], i) =>
+    `<div class="app-card${i > 9 ? ' loading' : ''}"><img loading="lazy" src="assets/styles/${id}.webp" alt=""><span>${name}</span></div>`).join('');
+
+  /* tilt cards */
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg');
+      card.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 14 + 'deg');
+    });
+    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  });
+
+  /* scroll reveal */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* count-up stats */
+  if (!reduce) document.querySelectorAll('[data-count]').forEach(el => {
+    const end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now() + 700;
+    const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1200)); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(step); };
+    el.textContent = '0' + suf; requestAnimationFrame(step);
+  });
+
+  /* assistant typing */
+  const LINES = ['Hi, welcome to your barbershop!', 'Take a selfie and I\'ll show you 77 styles.', 'Tap any look to see it in 360°.'];
+  const typed = document.getElementById('typed');
+  let li = 0, ci = 0, del = false;
+  const type = () => {
+    const s = LINES[li];
+    if (!del) { typed.textContent = s.slice(0, ++ci); if (ci === s.length) { del = true; return setTimeout(type, 1800); } }
+    else { typed.textContent = s.slice(0, --ci); if (ci === 0) { del = false; li = (li + 1) % LINES.length; } }
+    setTimeout(type, del ? 22 : 48);
+  };
+  reduce ? (typed.textContent = LINES[0]) : type();
+
+  setLang(lang);
+})();
+</script>
+</body>
+</html>

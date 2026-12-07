@@ -43,3 +43,6 @@ yarn-error.*
 
 # Python venv for scripts/ (rembg etc.)
 scripts/.venv/
+
+# APK served by the landing page (uploaded to the server, not committed)
+landing/downloads/

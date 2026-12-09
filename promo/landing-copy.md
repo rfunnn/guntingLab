@@ -144,7 +144,6 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 | Kunci | BM | EN |
 |---|---|---|
 | dl.tag | Bila-bila masa anda sedia | Ready when you are |
-| dl.h2 | Pilih gaya / dengan yakin. | Pick your style / with confidence. |
 | dl.p | Muat turun GuntingLab, ambil swafoto, dan masuk ke temujanji seterusnya dengan tahu apa yang anda mahu. | Download GuntingLab, snap a selfie, and walk into your next appointment knowing exactly what you want. |
 | dl.btn | Muat turun APK untuk Android | Download APK for Android |
 | dl.note | Android mungkin meminta anda membenarkan pemasangan daripada pelayar pada kali pertama. | Android may ask you to allow installs from your browser the first time. |

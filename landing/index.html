@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GuntingLab — Try the cut before the cut</title>
+<title>GuntingLab — Your Virtual Hairstylist Assistant</title>
 <meta name="description" content="See 77 men's hairstyles on your own face before you sit in the chair. Snap a selfie, browse every style, and spin each look in 360°.">
 <meta name="theme-color" content="#0A0A0F">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="GuntingLab — Try the cut before the cut">
+<meta property="og:title" content="GuntingLab — Your Virtual Hairstylist Assistant">
 <meta property="og:description" content="77 hairstyles on your own face. Spin every look in 360°.">
 <meta property="og:image" content="https://guntinglab.my/assets/spin/pompadour_front.webp">
 <meta property="og:url" content="https://guntinglab.my/">
@@ -348,7 +348,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     </div>
     <div class="switch" id="switch">
       <button class="on" data-style="pompadour" data-name="Pompadour" data-cat="Classic Styled" data-cat-ms="Gaya Klasik">Pompadour</button>
-      <button data-style="afro" data-name="Afro" data-cat="Curly &amp; Textured" data-cat-ms="Kerinting &amp; Bertekstur">Afro</button>
+      <button data-style="mid_fade" data-name="Mid Fade" data-cat="Fades" data-cat-ms="Fade">Mid Fade</button>
       <button data-style="mohawk" data-name="Mohawk" data-cat="Mohawk &amp; Punk" data-cat-ms="Mohawk &amp; Punk">Mohawk</button>
     </div>
     <div class="drag-hint" data-i18n="hero.drag">← Drag to spin →</div>
@@ -455,7 +455,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     </div>
     <div>
       <span class="mono rv" data-i18n="ft.tag">Inside the app</span>
-      <h2 class="rv" style="margin-top:14px" data-i18n="ft.h2">Snap. Spin.<br><em>Show your barber.</em></h2>
       <div class="feats">
         <div class="feat rv"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><h3 data-i18n="f1.h">True 360° view</h3><p data-i18n="f1.p">Front, right, back and left. See the fade line and the crown, not just the fringe.</p></div>
         <div class="feat rv d1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><h3 data-i18n="f2.h">Talking assistant</h3><p data-i18n="f2.p">A friendly voice guides you through. Choose a male or female voice in settings.</p></div>
@@ -551,11 +550,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 
   /* ── language: Bahasa Melayu by default, English from the page itself ── */
   const MS = {
-    'meta.title': 'GuntingLab — Pilih gaya dengan yakin',
+    'meta.title': 'GuntingLab — Your Virtual Hairstylist Assistant',
     'meta.desc': 'Lihat 77 gaya rambut lelaki pada wajah anda sendiri sebelum duduk di kerusi gunting. Ambil swafoto, lihat setiap gaya dan putar setiap gaya 360°.',
     'nav.how': 'Cara guna', 'nav.styles': 'Gaya', 'nav.features': 'Ciri-ciri', 'nav.barbers': 'Untuk kedai gunting', 'nav.faq': 'Soalan lazim',
     'nav.cta': 'Muat turun', 'nav.watch': 'Video',
-    'yt.h2': 'Tengok<br><em>sendiri.</em>',
+    'yt.h2': 'Lihat<br><em>demo.</em>',
     'yt.p': 'Klip pendek terus dari aplikasi: satu swafoto, setiap gaya pada wajah sendiri, dan putaran 360° penuh.',
     'yt.t1': 'Untuk pelanggan', 'yt.c1': 'Tak tahu nak pilih gaya rambut? Ini jalan penyelesaiannya.',
     'yt.t2': 'Showreel', 'yt.c2': 'Lihat potongan anda sebelum digunting.',
@@ -579,7 +578,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     'c1': 'Sangat Pendek', 'c2': 'Klasik Pendek', 'c3': 'Fade', 'c4': 'Gaya Klasik', 'c5': 'Panjang Sederhana', 'c6': 'Undercut',
     'c7': 'Rambut Panjang', 'c8': 'Kerinting &amp; Bertekstur', 'c9': 'Tocang &amp; Locs', 'c10': 'Mohawk &amp; Punk', 'c11': 'Berpacak', 'c12': 'Budaya &amp; Istimewa',
     'ph.tag': 'GAYA ANDA', 'ph.h': 'Pilih potongan seterusnya', 'ph.p': 'Menjana gaya…',
-    'ft.tag': 'Dalam aplikasi', 'ft.h2': 'Selfie. Pusing.<br><em>Tunjuk barber.</em>',
+    'ft.tag': 'Dalam aplikasi',
     'f1.h': 'Paparan 360° sebenar', 'f1.p': 'Depan, kanan, belakang dan kiri. Lihat garisan fade dan bahagian ubun-ubun, bukan sekadar rambut depan.',
     'f2.h': 'Pembantu bersuara', 'f2.p': 'Suara mesra membimbing anda. Pilih suara lelaki atau perempuan dalam tetapan.',
     'f3.h': 'Segera bila kembali', 'f3.p': 'Hasil anda disimpan dalam telefon, jadi ia terbuka serta-merta bila anda kembali.',
@@ -598,7 +597,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     'q3': 'Sejauh mana pratonton ini realistik?', 'a3': 'Ia pratonton janaan AI yang memberi gambaran jelas sama ada sesuatu gaya sesuai dengan bentuk wajah anda. Tekstur dan ketebalan rambut sebenar boleh mengubah hasil akhir, jadi gunakannya untuk berbincang dengan tukang gunting.',
     'q4': 'Perlukah sambungan internet?', 'a4': 'Ya, untuk menghasilkan pratonton baharu. Gaya yang sudah dijana disimpan dalam telefon dan terbuka serta-merta.',
     'q5': 'Ada gaya untuk wanita?', 'a5': 'Koleksi semasa mempunyai 77 gaya rambut lelaki. Lebih banyak gaya akan datang.',
-    'dl.tag': 'Bila-bila masa anda sedia', 'dl.h2': 'Cari gaya<br><em>anda.</em>',
+    'dl.tag': 'Bila-bila masa anda sedia', 'dl.h2': 'Pilih gaya<br><em>dengan yakin.</em>',
     'dl.p': 'Muat turun GuntingLab, ambil swafoto, dan masuk ke temujanji seterusnya dengan tahu apa yang anda mahu.',
     'ct.tag': 'Ada soalan? Hubungi kami',
     'dl.btn': 'Muat turun APK untuk Android', 'dl.note': 'Android mungkin meminta anda membenarkan pemasangan daripada pelayar pada kali pertama.',
@@ -672,7 +671,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     document.getElementById('styleCat').textContent = (lang === 'ms' ? b.dataset.catMs : b.dataset.cat).toUpperCase();
   };
   onLang.push(showCat);
-  ['afro','mohawk'].forEach(s => ['front','right','back','left'].forEach(a => { new Image().src = `assets/spin/${s}_${a}.webp`; }));
+  ['mid_fade','mohawk'].forEach(s => ['front','right','back','left'].forEach(a => { new Image().src = `assets/spin/${s}_${a}.webp`; }));
 
   /* marquee */
   const NAMES = ['Buzz Cut','Skin Fade','Pompadour','Quiff','French Crop','Curtains','Wolf Cut','Undercut','Man Bun','Afro','Twist Out','Cornrows','Box Braids','Dreadlocks','Mohawk','Two-Block','Mullet','Slick Back','Burst Fade','Edgar Cut','Caesar','Flat Top','Faux Hawk','Ivy League'];

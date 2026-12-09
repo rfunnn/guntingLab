@@ -245,6 +245,23 @@ details p{color:var(--muted);margin-top:12px;max-width:640px}
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
 
+/* shorts */
+.shorts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,30px);max-width:1080px;margin:0 auto}
+.short{display:flex;flex-direction:column;gap:14px}
+.short-frame{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--card) center/cover no-repeat;
+  box-shadow:0 0 0 1px var(--line),0 0 0 7px var(--card),0 0 0 8px var(--line),0 40px 80px -30px var(--glow)}
+.short-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(10,10,15,.75))}
+.short-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.short-frame .play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;display:grid;place-items:center;background:var(--violet);box-shadow:0 0 0 10px rgba(124,58,237,.25);border:0;color:#fff;cursor:pointer}
+.short figcaption{font-size:15px;font-weight:600;line-height:1.35}
+.short figcaption small{display:block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac);margin-bottom:4px}
+.yt-row{display:flex;justify-content:center;margin-top:44px}
+@media (max-width:860px){
+  .shorts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--pad)*-1);padding:10px var(--pad) 20px;scrollbar-width:none}
+  .shorts::-webkit-scrollbar{display:none}
+  .short{flex:0 0 min(72vw,320px);scroll-snap-align:center}
+}
+
 /* scroll reveal (uses `translate` so it doesn't fight 3D transforms) */
 .rv{opacity:0;translate:0 40px;transition:opacity .9s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1),transform .25s ease-out,border-color .3s}
 .rv.in{opacity:1;translate:0 0}
@@ -265,6 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     <a href="#" class="brand"><span class="pole"></span>Gunting<b>Lab</b></a>
     <div class="links">
       <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#watch" data-i18n="nav.watch">Videos</a>
       <a href="#styles" data-i18n="nav.styles">Styles</a>
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#barbers" data-i18n="nav.barbers">For barbers</a>
@@ -335,6 +353,33 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   <div class="track" id="t1"></div>
   <div class="track rev" id="t2"></div>
 </div>
+
+<!-- VIDEOS -->
+<section class="sec" id="watch">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="rv" data-i18n="yt.h2">See it<br><em>in action.</em></h2>
+      <p class="rv d1" data-i18n="yt.p">Short clips straight from the app: one selfie, every style on your own face, and a full 360° spin.</p>
+    </div>
+    <div class="shorts">
+      <figure class="short rv" data-yt="rARaO4efOH4">
+        <div class="short-frame" style="background-image:url(https://i.ytimg.com/vi/rARaO4efOH4/hqdefault.jpg)"><button class="play" type="button" aria-label="Play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+        <figcaption><small data-i18n="yt.t1">For customers</small><span data-i18n="yt.c1">Can't decide on a haircut? Here's the fix.</span></figcaption>
+      </figure>
+      <figure class="short rv d1" data-yt="FbwiufcwGDQ">
+        <div class="short-frame" style="background-image:url(https://i.ytimg.com/vi/FbwiufcwGDQ/hqdefault.jpg)"><button class="play" type="button" aria-label="Play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+        <figcaption><small data-i18n="yt.t2">Showreel</small><span data-i18n="yt.c2">See your haircut before the cut.</span></figcaption>
+      </figure>
+      <figure class="short rv d2" data-yt="6z5Oxc85zro">
+        <div class="short-frame" style="background-image:url(https://i.ytimg.com/vi/6z5Oxc85zro/hqdefault.jpg)"><button class="play" type="button" aria-label="Play"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+        <figcaption><small data-i18n="yt.t3">For barbershops</small><span data-i18n="yt.c3">The modern barbershop starts here.</span></figcaption>
+      </figure>
+    </div>
+    <div class="yt-row rv">
+      <a class="btn btn-ghost" href="https://www.youtube.com/@guntinglab" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12z"/></svg><span data-i18n="yt.btn">More on YouTube</span></a>
+    </div>
+  </div>
+</section>
 
 <!-- HOW -->
 <section class="sec" id="how">
@@ -494,7 +539,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     'meta.title': 'GuntingLab — Cuba dulu sebelum digunting',
     'meta.desc': 'Lihat 77 gaya rambut lelaki pada wajah anda sendiri sebelum duduk di kerusi gunting. Ambil swafoto, lihat setiap gaya dan putar setiap gaya 360°.',
     'nav.how': 'Cara guna', 'nav.styles': 'Gaya', 'nav.features': 'Ciri-ciri', 'nav.barbers': 'Untuk kedai gunting', 'nav.faq': 'Soalan lazim',
-    'nav.cta': 'Muat turun',
+    'nav.cta': 'Muat turun', 'nav.watch': 'Video',
+    'yt.h2': 'Tengok<br><em>sendiri.</em>',
+    'yt.p': 'Klip pendek terus dari aplikasi: satu swafoto, setiap gaya pada wajah sendiri, dan putaran 360° penuh.',
+    'yt.t1': 'Untuk pelanggan', 'yt.c1': 'Tak tahu nak pilih gaya rambut? Ini jalan penyelesaiannya.',
+    'yt.t2': 'Showreel', 'yt.c2': 'Lihat potongan anda sebelum digunting.',
+    'yt.t3': 'Untuk barbershop', 'yt.c3': 'Barbershop moden bermula di sini.',
+    'yt.btn': 'Lagi di YouTube',
     'hero.eyebrow': 'Pratonton gaya rambut AI',
     'hero.def': 'gun·ting (kk.) — memotong rambut',
     'hero.h1a': 'Cuba dulu', 'hero.h1b': 'sebelum', 'hero.h1c': 'digunting.',
@@ -633,6 +684,32 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     });
     card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
   });
+
+  /* YouTube Shorts: load when scrolled into view, autoplay muted, pause when out of view */
+  const ytCmd = (f, func) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args:[]}), '*');
+  const ytLoad = (fig, play) => {
+    let f = fig.querySelector('iframe');
+    if (f) return f;
+    const id = fig.dataset.yt;
+    f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=${play ? 1 : 0}&mute=1&loop=1&playlist=${id}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+    f.title = fig.querySelector('figcaption span').textContent;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.loading = 'lazy';
+    fig.querySelector('.short-frame').appendChild(f);
+    return f;
+  };
+  const shorts = document.querySelectorAll('.short[data-yt]');
+  shorts.forEach(fig => fig.querySelector('.play').addEventListener('click', () => { const f = ytLoad(fig, true); ytCmd(f, 'playVideo'); }));
+  if (!reduce) {
+    const yo = new IntersectionObserver(es => es.forEach(e => {
+      const f = e.target.querySelector('iframe');
+      if (e.isIntersecting) { f ? ytCmd(f, 'playVideo') : ytLoad(e.target, true); }
+      else if (f) ytCmd(f, 'pauseVideo');
+    }), {threshold:.6});
+    shorts.forEach(fig => yo.observe(fig));
+  }
 
   /* scroll reveal */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});

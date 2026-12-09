@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@500;600&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0A0A0F; --line: #2A2A3C;
+        --ink: #F5F5FF; --muted: #9494B0; --violet: #7C3AED; --lilac: #A78BFA; --red: #FF4D6D; --sun: #FFD23F; --pink: #FF6AD5;
+        --font-display: 'Big Shoulders Display', sans-serif;
+        --font-body: 'Instrument Sans', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+
+      .bg { position: absolute; inset: 0; background:
+        radial-gradient(700px 700px at 85% 12%, rgba(124,58,237,.38), transparent 65%),
+        radial-gradient(600px 600px at 5% 85%, rgba(255,106,213,.20), transparent 65%), var(--ground); }
+      .beat { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(900px 700px at 50% 45%, rgba(124,58,237,.35), transparent 70%); }
+      .sticker { position: absolute; z-index: 6; display: grid; place-items: center; text-align: center; border-radius: 50%; font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: .95; color: #14101f; box-shadow: 0 18px 40px -10px rgba(0,0,0,.6), inset 0 -6px 0 rgba(0,0,0,.12); }
+      .sun { background: var(--sun); } .pink { background: var(--pink); }
+      .hi { color: var(--sun); }
+      .grain { position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none; z-index: 50;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      .clip { position: absolute; inset: 0; }
+      .layer { position: absolute; inset: 0; }
+
+      .mono { font-family: var(--font-mono); font-size: 28px; letter-spacing: .16em; text-transform: uppercase; color: var(--lilac); }
+      .display { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: .9; }
+      .outline { color: transparent; -webkit-text-stroke: 4px var(--lilac); }
+      em { font-style: normal; color: var(--lilac); }
+      .chip { display: inline-block; padding: 8px 22px; border: 2px solid rgba(167,139,250,.5); border-radius: 999px; background: rgba(124,58,237,.18); }
+
+      .brand { position: absolute; top: 300px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 16px;
+        font-family: var(--font-display); font-weight: 900; font-size: 50px; text-transform: uppercase; letter-spacing: .02em; }
+      .brand b { color: var(--lilac); }
+      .pole { width: 15px; height: 52px; border-radius: 8px; overflow: hidden; position: relative; box-shadow: 0 0 0 3px var(--line), 0 0 26px rgba(124,58,237,.6); }
+      .pole i { position: absolute; left: 0; right: 0; top: -900px; height: 1000px;
+        background: repeating-linear-gradient(135deg, var(--lilac) 0 9px, var(--ink) 9px 18px, var(--red) 18px 27px, var(--ink) 27px 36px); }
+
+      /* S1 hook: the question */
+      #s1 .wall { position: absolute; inset: -200px -120px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; transform: rotate(-8deg); opacity: .32; }
+      #s1 .col { display: flex; flex-direction: column; gap: 26px; }
+      #s1 .col img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 28px; }
+      #s1 .shade { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 50%, rgba(10,10,15,.94), rgba(10,10,15,.55)); }
+      #s1 .h1 { position: absolute; z-index: 2; top: 560px; left: 110px; right: 190px; text-align: center; font-size: 136px; }
+      #s1 .h1 span { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+      #s1 .h1 span b { display: block; font-weight: 900; }
+
+      /* S2 the turn: stop guessing */
+      #s2 .k { position: absolute; top: 600px; left: 110px; right: 190px; text-align: center; font-size: 158px; }
+      #s2 .k span { display: block; }
+      #s2 .t { position: absolute; top: 1010px; left: 110px; right: 190px; text-align: center; font-size: 46px; font-weight: 600; line-height: 1.2; }
+      #s2 .strike { position: absolute; top: 760px; left: 50%; width: 560px; height: 22px; margin-left: -320px; border-radius: 11px; background: var(--red); transform-origin: left center; box-shadow: 0 0 40px rgba(255,77,109,.6); }
+
+      /* phone scene (not timed itself: shown/hidden by the timeline) */
+      #phoneScene { perspective: 2200px; visibility: hidden; opacity: 0; }
+      #screenSlot { visibility: hidden; opacity: 0; }
+      .phone { position: absolute; left: 50%; top: 720px; width: 560px; height: 1157px; margin-left: -280px;
+        border-radius: 70px; background: #050508; padding: 18px;
+        box-shadow: 0 0 0 3px #2a2a3c, 0 0 0 13px #14141c, 0 0 0 15px #34344a, 0 80px 160px -40px rgba(124,58,237,.75); }
+      .screen { position: relative; width: 100%; height: 100%; border-radius: 54px; overflow: hidden; background: #000; }
+      .island { position: absolute; top: 14px; left: 50%; width: 130px; height: 36px; margin-left: -65px; border-radius: 20px; background: #000; z-index: 5; }
+      .glare { position: absolute; inset: 0; border-radius: 54px; background: linear-gradient(125deg, rgba(255,255,255,.12), transparent 30%); z-index: 4; pointer-events: none; }
+
+      .cap { position: absolute; top: 400px; left: 110px; right: 190px; text-align: center; }
+      .cap h2 { margin-top: 14px; font-size: 76px; white-space: nowrap; }
+      .cap p { margin-top: 6px; font-size: 34px; color: var(--muted); font-weight: 500; }
+      .count { color: var(--lilac); }
+
+      .hud { position: absolute; top: 590px; left: 110px; right: 190px; display: flex; justify-content: center; gap: 12px; }
+      .hud span { font-family: var(--font-mono); font-size: 28px; letter-spacing: .06em; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line); background: rgba(20,20,28,.92); color: var(--muted); }
+
+      /* S6 you + the barber see the same thing */
+      #s6 .lbl { position: absolute; top: 360px; left: 110px; right: 190px; text-align: center; }
+      #s6 .faces { position: absolute; top: 460px; left: 50%; margin-left: -320px; width: 480px; height: 300px; }
+      #s6 .faces img { position: absolute; top: 0; width: 230px; height: 290px; object-fit: cover; border-radius: 30px; border: 4px solid #1c1c28; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); }
+      #s6 .faces .f1 { left: 0; } #s6 .faces .f2 { left: 125px; z-index: 2; } #s6 .faces .f3 { left: 250px; }
+      #s6 .p1 { position: absolute; top: 800px; left: 110px; right: 190px; text-align: center; font-size: 44px; font-weight: 600; line-height: 1.2; }
+      #s6 .p2 { position: absolute; top: 935px; left: 110px; right: 190px; text-align: center; font-size: 86px; }
+
+      /* S7 CTA */
+      #s7 .ring { position: absolute; left: 50%; top: 840px; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; border: 2px solid var(--line); }
+      #s7 .ring::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px solid rgba(124,58,237,.45); box-shadow: 0 0 160px rgba(124,58,237,.35); }
+      #s7 .logo { position: absolute; top: 500px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-family: var(--font-display); font-weight: 900; font-size: 128px; padding-right: 80px; text-transform: uppercase; }
+      #s7 .logo b { color: var(--lilac); }
+      #s7 .logo .pole { width: 30px; height: 132px; border-radius: 16px; }
+      #s7 .logo .pole i { top: -600px; height: 800px; background: repeating-linear-gradient(135deg, var(--lilac) 0 16px, var(--ink) 16px 32px, var(--red) 32px 48px, var(--ink) 48px 64px); }
+      #s7 .tag { position: absolute; top: 720px; left: 110px; right: 190px; text-align: center; font-size: 66px; }
+      #s7 .url { position: absolute; top: 940px; left: 50%; width: 600px; margin-left: -340px; text-align: center; padding: 34px 0; border-radius: 999px; background: var(--violet);
+        font-family: var(--font-display); font-weight: 900; font-size: 78px; letter-spacing: .02em; box-shadow: 0 30px 90px -20px rgba(124,58,237,.9), inset 0 2px 0 rgba(255,255,255,.25); }
+      #s7 .sub { position: absolute; top: 1150px; left: 110px; right: 190px; text-align: center; font-size: 38px; color: var(--muted); font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920">
+      <div class="bg"></div>
+      <div class="beat" id="beat"></div>
+
+      <!-- S1 HOOK 0–3.2: the question -->
+      <section id="s1" class="clip" data-start="0" data-duration="3.2" data-track-index="0">
+        <div class="wall">
+          <div class="col" id="w1"><img src="assets/styles/pompadour.webp"><img src="assets/styles/afro.webp"><img src="assets/styles/buzz_cut.webp"><img src="assets/styles/mohawk.webp"><img src="assets/styles/curtains.webp"><img src="assets/styles/box_braids.webp"></div>
+          <div class="col" id="w2"><img src="assets/styles/quiff.webp"><img src="assets/styles/dreadlocks.webp"><img src="assets/styles/two_block.webp"><img src="assets/styles/wolf_cut.webp"><img src="assets/styles/man_bun.webp"><img src="assets/styles/high_skin_fade.webp"></div>
+          <div class="col" id="w3"><img src="assets/styles/mullet.webp"><img src="assets/styles/cornrows.webp"><img src="assets/styles/slick_back.webp"><img src="assets/styles/twist_out.webp"><img src="assets/styles/french_crop.webp"><img src="assets/styles/undercut.webp"></div>
+        </div>
+        <div class="shade"></div>
+        <div class="sticker sun" id="st1" style="top:330px;left:700px;width:190px;height:190px;font-size:96px">✂️</div>
+        <div class="h1 display">
+          <span><b id="h1a">Tak tahu</b></span>
+          <span><b id="h1b">nak pilih</b></span>
+          <span><b id="h1c" class="hi">haircut</b></span>
+          <span><b id="h1d">apa? 🤔</b></span>
+        </div>
+      </section>
+
+      <!-- S2 TURN 3.2–5.6: stop guessing, see it first -->
+      <section id="s2" class="clip" data-start="3.2" data-duration="2.4" data-track-index="0">
+        <div class="k display"><span id="k1">Jangan</span><span id="k2"><em>main teka!</em></span></div>
+        <div class="t" id="s2t">Try dulu kat <span class="hi">muka sendiri</span> 😎</div>
+      </section>
+
+      <!-- APP DEMO 5.6–23.4: wrapper is untimed; its visibility is driven by the timeline -->
+      <div id="phoneScene" class="layer">
+        <div class="brand" id="brandbar"><span class="pole" data-layout-allow-overflow><i id="pole1"></i></span>Gunting<b>Lab</b></div>
+
+        <div class="cap" id="cap1">
+          <span class="chip mono">Step 01</span>
+          <h2 class="display">Snap satu <em>selfie</em> 📸</h2>
+          <p>Satu gambar je. Tak payah sign up!</p>
+        </div>
+        <div class="cap" id="cap2">
+          <span class="chip mono">Step 02</span>
+          <h2 class="display"><span class="count hi" id="count">77</span> haircut, <em>muka korang!</em></h2>
+          <p>AI letak muka korang kat setiap style.</p>
+        </div>
+        <div class="cap" id="cap3">
+          <span class="chip mono">Step 03</span>
+          <h2 class="display">Pusing <em>360°</em> 🔄</h2>
+        </div>
+        <div class="hud" id="hud">
+          <span id="hDepan">FRONT</span><span id="hKanan">RIGHT</span><span id="hBelakang">BACK</span><span id="hKiri">LEFT</span>
+        </div>
+
+        <div class="sticker pink" id="stAI" style="top:820px;left:120px;width:170px;height:170px;font-size:56px">AI<br>✨</div>
+        <div class="phone" id="phone">
+          <div class="screen">
+            <div class="island"></div>
+            <div class="glare"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- app footage: timed at top level, positioned over the phone screen -->
+      <div id="screenSlot" class="layer" style="perspective:2200px;pointer-events:none">
+        <div id="slot" style="position:absolute;left:50%;top:738px;width:524px;height:1121px;margin-left:-262px;border-radius:54px;overflow:hidden">
+          <video id="vAssistant" class="clip" data-start="5.6" data-duration="2.0" data-track-index="2" src="assets/a_assistant.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+          <video id="vUpload" class="clip" data-start="7.6" data-duration="4.0" data-track-index="2" src="assets/b_upload.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+          <video id="vGallery" class="clip" data-start="11.6" data-duration="6.0" data-track-index="2" src="assets/c_gallery.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+          <video id="v360" class="clip" data-start="17.6" data-duration="5.8" data-track-index="2" src="assets/d_360.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+        </div>
+      </div>
+
+      <!-- S6 SAME PICTURE 23.4–27.2 -->
+      <section id="s6" class="clip" data-start="23.4" data-duration="3.8" data-track-index="0">
+        <div class="lbl"><span class="chip mono" id="s6l">Korang &amp; barber</span></div>
+        <div class="sticker sun" id="st6" style="top:430px;left:700px;width:140px;height:140px;font-size:76px">👍</div>
+        <div class="faces" id="faces">
+          <img class="f1" id="f1" src="assets/styles/textured_crop.webp">
+          <img class="f2" id="f2" src="assets/styles/burst_fade.webp">
+          <img class="f3" id="f3" src="assets/styles/quiff.webp">
+        </div>
+        <div class="p1" id="s6p1">GuntingLab letak setiap style<br>kat <em>muka korang</em>, so…</div>
+        <div class="p2 display" id="s6p2">korang &amp; barber<br>nampak <span class="hi">benda</span><br><span class="hi">yang sama!</span></div>
+      </section>
+
+      <!-- S7 CTA 27.2–30.0 -->
+      <section id="s7" class="clip" data-start="27.2" data-duration="2.8" data-track-index="0">
+        <div class="ring" id="ring"></div>
+        <div class="logo" id="logo"><span class="pole" data-layout-allow-overflow><i id="pole2"></i></span>Gunting<b>Lab</b></div>
+        <div class="tag display" id="tag">Confirm haircut, <span class="hi">baru</span> gunting!</div>
+        <div class="url" id="url">guntinglab.my</div>
+        <div class="sub" id="sub">Download sekarang · Android</div>
+        <div class="sticker pink" id="st7" style="top:350px;left:120px;width:150px;height:150px;font-size:44px">Jom<br>try!</div>
+      </section>
+
+      <div class="grain"></div>
+
+      <!-- original upbeat track (promo/make_music.py), 150 BPM -->
+      <audio id="music" data-start="0" data-duration="30" data-track-index="4" data-volume="0.6" src="assets/music.wav"></audio>
+
+      <!-- sound effects -->
+      <audio id="sfx1" data-start="0.0" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sfx2" data-start="0.6" data-duration="0.5" data-track-index="5" data-volume="0.35" src="assets/swoosh.wav"></audio>
+      <audio id="sfx3" data-start="3.2" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sfx4" data-start="3.85" data-duration="0.08" data-track-index="6" data-volume="0.8" src="assets/click.wav"></audio>
+      <audio id="sfx5" data-start="5.6" data-duration="0.5" data-track-index="5" data-volume="0.35" src="assets/swoosh.wav"></audio>
+      <audio id="sfx6" data-start="9.9" data-duration="0.08" data-track-index="6" data-volume="0.8" src="assets/click.wav"></audio>
+      <audio id="sfx7" data-start="11.6" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sfx8" data-start="17.6" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sfx9" data-start="18.9" data-duration="0.08" data-track-index="6" data-volume="0.7" src="assets/click.wav"></audio>
+      <audio id="sfx10" data-start="20.2" data-duration="0.08" data-track-index="6" data-volume="0.7" src="assets/click.wav"></audio>
+      <audio id="sfx11" data-start="21.5" data-duration="0.08" data-track-index="6" data-volume="0.7" src="assets/click.wav"></audio>
+      <audio id="sfx12" data-start="23.4" data-duration="0.5" data-track-index="5" data-volume="0.35" src="assets/swoosh.wav"></audio>
+      <audio id="sfx13" data-start="27.2" data-duration="0.5" data-track-index="5" data-volume="0.4" src="assets/swoosh.wav"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out", E4 = "power4.out";
+
+      /* phone scene + footage slot share the same transform so footage sits exactly on the screen */
+      const DEVICE = ["#phone", "#slot"];
+            tl.set(["#phoneScene", "#screenSlot"], { autoAlpha: 1 }, 5.6);
+      tl.set(["#phoneScene", "#screenSlot"], { autoAlpha: 0 }, 23.4);
+
+      tl.fromTo("#pole1", { y: 0 }, { y: 72 * 10, duration: 17.8, ease: "none" }, 5.6);
+      tl.fromTo("#pole2", { y: 0 }, { y: 128 * 3, duration: 2.8, ease: "none" }, 27.2);
+
+      /* S1 hook: the question lands line by line */
+      tl.fromTo("#w1", { y: 0 }, { y: -260, duration: 3.2, ease: "none" }, 0);
+      tl.fromTo("#w2", { y: -300 }, { y: 0, duration: 3.2, ease: "none" }, 0);
+      tl.fromTo("#w3", { y: 0 }, { y: -220, duration: 3.2, ease: "none" }, 0);
+      tl.fromTo("#h1a", { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: E4 }, 0.15);
+      tl.fromTo("#h1b", { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: E4 }, 0.3);
+      tl.fromTo("#h1c", { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: E4 }, 0.6);
+      tl.fromTo("#h1d", { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: E4 }, 0.75);
+      tl.to("#s1 .h1", { scale: 1.05, duration: 2.0, ease: "none" }, 1.2);
+
+      /* S2 turn: "Jangan teka." with a strike, then the answer */
+      tl.fromTo("#k1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: E }, 3.2);
+      tl.fromTo("#k2", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 3.4);
+      tl.fromTo("#s2t", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 4.0);
+
+      /* device entrance + gentle 3D sway */
+      tl.fromTo("#brandbar", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 5.6);
+      tl.fromTo(DEVICE, { y: 700, rotationX: 24, rotationY: -16, opacity: 0 }, { y: 0, rotationX: 6, rotationY: -9, opacity: 1, duration: 0.9, ease: E4 }, 5.6);
+      tl.to(DEVICE, { rotationY: 9, rotationX: 3, duration: 6.0, ease: "sine.inOut" }, 6.5);
+      tl.to(DEVICE, { rotationY: -5, rotationX: 5, duration: 5.1, ease: "sine.inOut" }, 12.5);
+      tl.to(DEVICE, { rotationY: 0, rotationX: 0, duration: 1.0, ease: E }, 17.6);
+      tl.to(DEVICE, { x: -1100, rotationY: -35, opacity: 0, duration: 0.6, ease: "power3.in" }, 22.8);
+
+      /* captions */
+      tl.set(["#cap1", "#cap2", "#cap3", "#hud"], { opacity: 0 }, 0);
+      const capIn = (id, t) => tl.fromTo(id, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, t);
+      const capOut = (id, t) => tl.to(id, { opacity: 0, y: -20, duration: 0.3, ease: "power2.in" }, t);
+      capIn("#cap1", 5.9); capOut("#cap1", 11.3);
+      capIn("#cap2", 11.6); capOut("#cap2", 17.3);
+      capIn("#cap3", 17.6); capOut("#cap3", 22.8);
+
+      /* 77 counter */
+      const counter = { v: 0 };
+      tl.fromTo(counter, { v: 0 }, { v: 77, duration: 2.2, ease: "power2.out",
+        onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.v); } }, 11.8);
+
+      /* 360 angle chips, synced to the cuts in d_360.mp4 */
+      tl.fromTo("#hud", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: E }, 17.8);
+      const OFF = { color: "#9494B0", backgroundColor: "rgba(20,20,28,.92)", borderColor: "#2A2A3C" };
+      const ON = { color: "#ffffff", backgroundColor: "#7C3AED", borderColor: "#7C3AED" };
+      const hudOn = (id, t) => { tl.set("#hud span", OFF, t); tl.set(id, ON, t); };
+      hudOn("#hDepan", 17.6); hudOn("#hKanan", 18.9); hudOn("#hBelakang", 20.2); hudOn("#hKiri", 21.5);
+      tl.to("#hud", { opacity: 0, duration: 0.3 }, 22.8);
+      tl.to("#brandbar", { opacity: 0, duration: 0.3 }, 22.8);
+
+      /* S6 same picture for you and the barber */
+      tl.fromTo("#s6l", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: E }, 23.4);
+      tl.fromTo("#f1", { opacity: 0, x: 80, rotation: 0 }, { opacity: 1, x: 0, rotation: -8, duration: 0.5, ease: E }, 23.5);
+      tl.fromTo("#f3", { opacity: 0, x: -80, rotation: 0 }, { opacity: 1, x: 0, rotation: 8, duration: 0.5, ease: E }, 23.5);
+      tl.fromTo("#f2", { opacity: 0, y: 60, scale: 0.85 }, { opacity: 1, y: -10, scale: 1.08, duration: 0.55, ease: "back.out(1.6)" }, 23.6);
+      tl.fromTo("#s6p1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 23.9);
+      tl.fromTo("#s6p2", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.55, ease: E }, 24.7);
+
+      /* S7 CTA */
+      tl.fromTo("#ring", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: E4 }, 27.2);
+      tl.to("#ring", { rotation: 40, duration: 2.8, ease: "none" }, 27.2);
+      tl.fromTo("#logo", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 27.25);
+      tl.fromTo("#tag", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 27.45);
+      tl.fromTo("#url", { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 27.65);
+      tl.to("#url", { scale: 1.05, duration: 0.55, ease: "sine.inOut", yoyo: true, repeat: 2 }, 28.25);
+      tl.fromTo("#sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 27.7);
+
+      /* cheerful extras: beat glow, stickers */
+      tl.fromTo("#beat", { opacity: 0.9 }, { opacity: 0, duration: 0.4, ease: "power2.out", repeat: 74 }, 0);
+      tl.fromTo("#st1", { scale: 0, rotation: -40 }, { scale: 1, rotation: 12, duration: 0.5, ease: "back.out(3)" }, 1.1);
+      tl.to("#st1", { rotation: -6, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 1.6);
+      tl.fromTo("#stAI", { scale: 0, rotation: 30 }, { scale: 1, rotation: -12, duration: 0.5, ease: "back.out(3)" }, 6.4);
+      tl.to("#stAI", { y: -18, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 39 }, 6.9);
+      tl.to("#stAI", { scale: 0, duration: 0.3, ease: "back.in(2)" }, 22.7);
+      tl.fromTo("#st6", { scale: 0, rotation: -30 }, { scale: 1, rotation: 14, duration: 0.45, ease: "back.out(3)" }, 24.0);
+      tl.fromTo("#st7", { scale: 0, rotation: -30 }, { scale: 1, rotation: -14, duration: 0.45, ease: "back.out(3)" }, 27.6);
+      tl.to("#st7", { rotation: 6, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3 }, 28.05);
+      tl.to("#k2", { scale: 1.08, duration: 0.2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

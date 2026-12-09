@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<title>GuntingLab — Brosur Barbershop (A5)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet" />
+<style>
+  @page { size: 148mm 210mm; margin: 0; }
+  :root {
+    --ground: #0A0A0F; --panel: #14131d; --line: #2A2A3C;
+    --ink: #F5F5FF; --muted: #A9A9C4; --violet: #7C3AED; --lilac: #A78BFA; --red: #FF4D6D; --sun: #FFD23F;
+    --display: 'Big Shoulders Display', sans-serif; --body: 'Instrument Sans', sans-serif; --mono: 'JetBrains Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #333; font-family: var(--body); color: var(--ink); }
+  .page { position: relative; width: 148mm; height: 210mm; overflow: hidden; background: var(--ground); page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .glow { position: absolute; inset: 0; background:
+    radial-gradient(90mm 90mm at 95% 8%, rgba(124,58,237,.45), transparent 70%),
+    radial-gradient(80mm 80mm at 0% 100%, rgba(255,210,63,.10), transparent 70%); }
+  .display { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .9; letter-spacing: .005em; }
+  .hi { color: var(--sun); } em { font-style: normal; color: var(--lilac); }
+  .mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; }
+
+  .logo { display: flex; align-items: center; gap: 2.2mm; font-family: var(--display); font-weight: 900; text-transform: uppercase; }
+  .logo b { color: var(--lilac); }
+  .pole { position: relative; overflow: hidden; border-radius: 99px; box-shadow: 0 0 0 .5mm var(--line), 0 0 4mm rgba(124,58,237,.6); }
+  .pole i { position: absolute; left: 0; right: 0; top: -2mm; bottom: -2mm; background: repeating-linear-gradient(135deg, var(--lilac) 0 1.6mm, var(--ink) 1.6mm 3.2mm, var(--red) 3.2mm 4.8mm, var(--ink) 4.8mm 6.4mm); }
+
+  /* ---------- FRONT ---------- */
+  .f-top { position: absolute; top: 10mm; left: 10mm; right: 10mm; display: flex; justify-content: space-between; align-items: center; }
+  .f-top .logo { font-size: 8.5mm; }
+  .f-top .pole { width: 2.6mm; height: 8.5mm; }
+  .chip { font-family: var(--mono); font-size: 2.3mm; letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); padding: 1.3mm 2.6mm; border: .35mm solid rgba(167,139,250,.55); border-radius: 99px; background: rgba(124,58,237,.18); }
+  .f-head { position: absolute; top: 27mm; left: 10mm; width: 80mm; font-size: 13mm; }
+  .f-sub { position: absolute; top: 79mm; left: 10mm; width: 58mm; font-size: 3.6mm; line-height: 1.45; color: var(--muted); }
+  .f-sub strong { color: var(--ink); font-weight: 600; }
+
+  .phone { position: absolute; border-radius: 6.5mm; background: #050508; padding: 1.5mm;
+    box-shadow: 0 0 0 .35mm #2a2a3c, 0 0 0 1.2mm #14141c, 0 0 0 1.45mm #34344a, 0 10mm 18mm -4mm rgba(124,58,237,.65); }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5.2mm; }
+  .ph-back { width: 40mm; height: 85mm; left: 92mm; top: 50mm; transform: rotate(9deg); opacity: .92; }
+  .ph-main { width: 44mm; height: 94mm; left: 76mm; top: 76mm; transform: rotate(-5deg); }
+  .tag360 { position: absolute; left: 71mm; top: 150mm; transform: rotate(-5deg); background: var(--sun); color: #14101f; font-family: var(--display); font-weight: 900; font-size: 5.2mm; text-transform: uppercase; padding: 1.6mm 3.2mm; border-radius: 99px; box-shadow: 0 3mm 8mm -2mm rgba(0,0,0,.6); }
+
+  .f-ben { position: absolute; left: 10mm; top: 106mm; width: 60mm; display: grid; gap: 3mm; }
+  .f-ben div { display: flex; gap: 3mm; align-items: center; padding: 3mm; border-radius: 3.5mm; background: rgba(20,19,29,.85); border: .3mm solid var(--line); font-size: 3.4mm; font-weight: 600; line-height: 1.25; }
+  .f-ben i { flex: none; width: 7mm; height: 7mm; border-radius: 50%; display: grid; place-items: center; background: rgba(255,210,63,.16); color: var(--sun); font-style: normal; font-family: var(--display); font-weight: 900; font-size: 4.2mm; }
+
+  .f-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; padding: 0 10mm; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--violet), #5B21B6); }
+  .f-foot .t { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 6.4mm; line-height: .95; }
+  .f-foot .u { font-family: var(--display); font-weight: 900; font-size: 6mm; padding: 2mm 3.6mm; border-radius: 99px; background: rgba(10,10,15,.35); }
+
+  /* ---------- BACK ---------- */
+  .b-head { position: absolute; top: 10mm; left: 10mm; right: 10mm; }
+  .b-head .k { font-size: 2.4mm; color: var(--lilac); }
+  .b-head h2 { margin-top: 1.6mm; font-size: 10.5mm; }
+  .vals { position: absolute; top: 31mm; left: 10mm; right: 10mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; }
+  .val { padding: 3mm 3.2mm 3.2mm; border-radius: 3.5mm; background: var(--panel); border: .3mm solid var(--line); }
+  .val .n { font-family: var(--mono); font-weight: 700; font-size: 2.3mm; color: var(--sun); letter-spacing: .1em; }
+  .val h3 { margin-top: 1.2mm; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 5mm; line-height: .95; }
+  .val p { margin-top: 1.4mm; font-size: 2.85mm; line-height: 1.38; color: var(--muted); }
+  .val.top { background: linear-gradient(160deg, rgba(255,210,63,.14), var(--panel) 60%); border-color: rgba(255,210,63,.45); }
+
+  .ladder { position: absolute; top: 119mm; left: 10mm; right: 10mm; display: flex; align-items: center; gap: 2mm; padding: 2.6mm 3.2mm; border-radius: 3.5mm; border: .3mm dashed rgba(167,139,250,.45); }
+  .ladder .lt { flex: 1; font-size: 2.85mm; line-height: 1.3; color: var(--muted); }
+  .ladder .lt b { color: var(--ink); font-weight: 600; }
+  .rung { text-align: center; }
+  .rung img { display: block; width: 11mm; height: 11mm; object-fit: cover; border-radius: 2mm; border: .3mm solid var(--line); }
+  .rung span { display: block; margin-top: .8mm; font-family: var(--display); font-weight: 900; font-size: 2.6mm; text-transform: uppercase; }
+  .rung.big img { width: 13mm; height: 13mm; border-color: var(--sun); box-shadow: 0 0 4mm rgba(255,210,63,.4); }
+  .rung.big span { color: var(--sun); }
+  .arr { font-family: var(--display); font-weight: 900; color: var(--sun); font-size: 4.5mm; }
+
+  .steps { position: absolute; top: 146mm; left: 10mm; right: 10mm; }
+  .steps .k { font-size: 2.4mm; color: var(--lilac); }
+  .steps .row { margin-top: 2mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6mm; }
+  .step { display: flex; gap: 2mm; align-items: center; }
+  .step img { flex: none; width: 9mm; height: 15mm; object-fit: cover; object-position: top; border-radius: 1.8mm; border: .3mm solid var(--line); }
+  .step b { display: block; font-family: var(--display); font-weight: 900; color: var(--sun); font-size: 4mm; }
+  .step span { font-size: 2.7mm; line-height: 1.3; }
+
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 40mm; padding: 0 10mm; display: flex; align-items: center; gap: 6mm; background: linear-gradient(90deg, var(--violet), #5B21B6); }
+  .qr { flex: none; width: 30mm; height: 30mm; padding: 1.4mm; border-radius: 3mm; background: #fff; box-shadow: 0 4mm 10mm -3mm rgba(0,0,0,.5); }
+  .qr img { display: block; width: 100%; height: 100%; }
+  .cta .scan { font-family: var(--mono); font-size: 2.3mm; letter-spacing: .14em; text-transform: uppercase; color: #E9DDFF; }
+  .cta h4 { margin-top: 1.2mm; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 7.6mm; line-height: .92; }
+  .cta .url { margin-top: 2.4mm; display: inline-block; font-family: var(--display); font-weight: 900; font-size: 5.4mm; padding: 1.4mm 3.2mm; border-radius: 99px; background: rgba(10,10,15,.35); }
+</style>
+</head>
+<body>
+
+<!-- ================= FRONT ================= -->
+<section class="page">
+  <div class="glow"></div>
+  <div class="f-top">
+    <div class="logo"><span class="pole"><i></i></span>Gunting<b>Lab</b></div>
+    <span class="chip">Untuk Barbershop</span>
+  </div>
+
+  <h1 class="f-head display">Barbershop moden <span class="hi">bermula di sini.</span></h1>
+  <p class="f-sub">Pelanggan cuba gaya rambut baru <strong>pada muka sendiri</strong> (depan, sisi &amp; belakang) <strong>sebelum digunting.</strong></p>
+
+  <div class="phone ph-back"><img src="img/right.jpg" alt=""></div>
+  <div class="phone ph-main"><img src="img/front.jpg" alt=""></div>
+  <div class="tag360">Lihat 360°</div>
+
+  <div class="f-ben">
+    <div><i>1</i>Pelanggan yakin cuba gaya baru</div>
+    <div><i>2</i>Nilai servis setiap pelanggan naik</div>
+    <div><i>3</i>Kedai anda lain daripada yang lain</div>
+  </div>
+
+  <div class="f-foot">
+    <div class="t">Bukan sekadar kedai gunting.<br><span class="hi">Satu pengalaman.</span></div>
+    <div class="u">guntinglab.my</div>
+  </div>
+</section>
+
+<!-- ================= BACK ================= -->
+<section class="page">
+  <div class="glow"></div>
+  <div class="b-head">
+    <div class="k mono">Kenapa langgan GuntingLab</div>
+    <h2 class="display">Apa yang kedai anda <span class="hi">dapat</span></h2>
+  </div>
+
+  <div class="vals">
+    <div class="val top"><div class="n">01</div><h3>Nilai servis naik</h3><p>Pelanggan yang dah nampak hasilnya lebih berani pilih fade, design atau gaya premium.</p></div>
+    <div class="val"><div class="n">02</div><h3>Kurang salah faham</h3><p>Pelanggan tunjuk gaya pada muka sendiri dari depan, sisi &amp; belakang. Bukan gambar artis.</p></div>
+    <div class="val"><div class="n">03</div><h3>Konsultasi lebih pantas</h3><p>Gaya dipilih masa tunggu giliran. Duduk di kerusi, terus mula gunting.</p></div>
+    <div class="val"><div class="n">04</div><h3>Pelanggan puas hati</h3><p>Hasil ikut apa yang dia dah nampak, jadi lebih berpeluang datang semula.</p></div>
+    <div class="val"><div class="n">05</div><h3>Lain dari yang lain</h3><p>Pengalaman moden yang buat kedai anda menonjol berbanding kedai lain.</p></div>
+    <div class="val"><div class="n">06</div><h3>Masa tunggu seronok</h3><p>Pelanggan sibuk cuba gaya baru, bukan asyik tengok jam.</p></div>
+  </div>
+
+  <div class="ladder">
+    <div class="lt"><b>Peluang upsell:</b> bila pelanggan yakin, dia sendiri yang minta servis lebih tinggi.</div>
+    <div class="rung"><img src="img/side_part.jpg" alt=""><span>Potong</span></div>
+    <div class="arr">›</div>
+    <div class="rung"><img src="img/low_fade.jpg" alt=""><span>Fade</span></div>
+    <div class="arr">›</div>
+    <div class="rung big"><img src="img/faux_hawk.jpg" alt=""><span>Fade + Design</span></div>
+  </div>
+
+  <div class="steps">
+    <div class="k mono">Cara ia berfungsi</div>
+    <div class="row">
+      <div class="step"><img src="img/selfie.jpg" alt=""><div><b>1</b><span>Pelanggan ambil satu selfie</span></div></div>
+      <div class="step"><img src="img/gallery.jpg" alt=""><div><b>2</b><span>Pilih gaya dari galeri</span></div></div>
+      <div class="step"><img src="img/front.jpg" alt=""><div><b>3</b><span>Lihat 360°, tunjuk pada barber</span></div></div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="qr"><img src="img/qr.svg" alt="QR code to www.guntinglab.my"></div>
+    <div>
+      <div class="scan">Imbas kod QR</div>
+      <h4>Langgan untuk kedai <span class="hi">anda sekarang</span></h4>
+      <div class="url">www.guntinglab.my</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

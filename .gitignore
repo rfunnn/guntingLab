@@ -46,3 +46,11 @@ scripts/.venv/
 
 # APK served by the landing page (uploaded to the server, not committed)
 landing/downloads/
+
+# Promo video: raw phone recordings and renders (large files)
+promo/footage/
+promo/out/
+promo/**/.hyperframes/
+promo/**/node_modules/
+promo/**/renders/
+promo/work/

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@500;600&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0A0A0F; --line: #2A2A3C;
+        --ink: #F5F5FF; --muted: #9494B0; --violet: #7C3AED; --lilac: #A78BFA; --red: #FF4D6D; --sun: #FFD23F; --pink: #FF6AD5;
+        --font-display: 'Big Shoulders Display', sans-serif;
+        --font-body: 'Instrument Sans', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+      .bg { position: absolute; inset: 0; background:
+        radial-gradient(700px 700px at 85% 12%, rgba(124,58,237,.38), transparent 65%),
+        radial-gradient(600px 600px at 5% 85%, rgba(255,106,213,.18), transparent 65%), var(--ground); }
+      .beat { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(900px 700px at 50% 50%, rgba(124,58,237,.32), transparent 70%); }
+      .grain { position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none; z-index: 50;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; }
+      .clip { position: absolute; inset: 0; }
+      .layer { position: absolute; inset: 0; }
+      .display { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: .9; }
+      .mono { font-family: var(--font-mono); font-size: 28px; letter-spacing: .12em; text-transform: uppercase; }
+      em { font-style: normal; color: var(--lilac); }
+      .hi { color: var(--sun); }
+
+      /* S1 rapid montage */
+      #reel { position: absolute; top: 180px; left: 0; width: 1080px; height: 1080px; overflow: hidden; }
+      #reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+      #reel .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(transparent, var(--ground)); }
+      #s1 .q { position: absolute; top: 1100px; left: 110px; right: 190px; text-align: center; font-size: 140px; }
+
+      /* S2 tagline build */
+      #s2 .t { position: absolute; top: 560px; left: 110px; right: 190px; text-align: center; font-size: 196px; }
+      #s2 .t span { display: block; }
+
+      /* phone scene */
+      #phoneScene { perspective: 2200px; visibility: hidden; opacity: 0; }
+      #screenSlot { visibility: hidden; opacity: 0; perspective: 2200px; pointer-events: none; }
+      .phone { position: absolute; left: 50%; top: 720px; width: 560px; height: 1157px; margin-left: -280px;
+        border-radius: 70px; background: #050508; padding: 18px;
+        box-shadow: 0 0 0 3px #2a2a3c, 0 0 0 13px #14141c, 0 0 0 15px #34344a, 0 80px 160px -40px rgba(124,58,237,.75); }
+      .screen { position: relative; width: 100%; height: 100%; border-radius: 54px; overflow: hidden; background: #000; }
+      #slot { position: absolute; left: 50%; top: 738px; width: 524px; height: 1121px; margin-left: -262px; border-radius: 54px; overflow: hidden; }
+      #slot video { width: 100%; height: 100%; object-fit: cover; }
+      .cap { position: absolute; top: 320px; left: 110px; right: 190px; text-align: center; font-size: 110px; }
+      .hud { position: absolute; z-index: 8; top: 450px; left: 110px; right: 190px; display: flex; justify-content: center; gap: 12px; }
+      .hud span { font-family: var(--font-mono); font-size: 28px; letter-spacing: .06em; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line); background: rgba(20,20,28,.92); color: var(--muted); }
+      .card { position: absolute; width: 230px; height: 230px; border-radius: 30px; overflow: hidden; border: 4px solid #1c1c28; box-shadow: 0 30px 60px -18px rgba(0,0,0,.85); opacity: 0; }
+      .card img { width: 100%; height: 100%; object-fit: cover; }
+
+      /* grid */
+      #grid { position: absolute; top: 330px; left: 70px; width: 940px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1600px; }
+      #grid div { aspect-ratio: 1; border-radius: 26px; overflow: hidden; }
+      #grid img { width: 100%; height: 100%; object-fit: cover; }
+      #s5 .scrim { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 52%, rgba(10,10,15,.92), rgba(10,10,15,.35)); opacity: 0; }
+      #s5 .say { position: absolute; top: 780px; left: 110px; right: 190px; text-align: center; font-size: 140px; }
+      #s5 .say span { display: block; }
+
+      /* end card */
+      #s6 .ring { position: absolute; left: 50%; top: 860px; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; border: 2px solid var(--line); }
+      #s6 .ring::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px solid rgba(124,58,237,.45); box-shadow: 0 0 160px rgba(124,58,237,.35); }
+      #s6 .logo { position: absolute; top: 520px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; padding-right: 80px; font-family: var(--font-display); font-weight: 900; font-size: 128px; text-transform: uppercase; }
+      #s6 .logo b { color: var(--lilac); }
+      .pole { width: 30px; height: 132px; border-radius: 16px; overflow: hidden; position: relative; box-shadow: 0 0 0 3px var(--line), 0 0 26px rgba(124,58,237,.6); }
+      .pole i { position: absolute; left: 0; right: 0; top: -600px; height: 800px; background: repeating-linear-gradient(135deg, var(--lilac) 0 16px, var(--ink) 16px 32px, var(--red) 32px 48px, var(--ink) 48px 64px); }
+      #s6 .tag { position: absolute; top: 740px; left: 110px; right: 190px; text-align: center; font-size: 76px; }
+      #s6 .url { position: absolute; top: 950px; left: 50%; width: 600px; margin-left: -340px; text-align: center; padding: 34px 0; border-radius: 999px; background: var(--violet);
+        font-family: var(--font-display); font-weight: 900; font-size: 78px; letter-spacing: .02em; box-shadow: 0 30px 90px -20px rgba(124,58,237,.9), inset 0 2px 0 rgba(255,255,255,.25); }
+      #s6 .sub { position: absolute; top: 1160px; left: 110px; right: 190px; text-align: center; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1080" data-height="1920">
+      <div class="bg"></div>
+      <div class="beat" id="beat"></div>
+
+      <!-- S1 0–3.2: a new look on every eighth note -->
+      <section id="s1" class="clip" data-start="0" data-duration="3.2" data-track-index="0">
+        <div id="reel">
+          <img id="m0" src="assets/looks/pompadour.jpg"><img id="m1" src="assets/looks/afro.jpg"><img id="m2" src="assets/looks/mohawk.jpg"><img id="m3" src="assets/looks/mullet.jpg">
+          <img id="m4" src="assets/looks/dreadlocks.jpg"><img id="m5" src="assets/looks/slick_back.jpg"><img id="m6" src="assets/looks/buzz_cut.jpg"><img id="m7" src="assets/looks/wolf_cut.jpg">
+          <img id="m8" src="assets/looks/man_bun.jpg"><img id="m9" src="assets/looks/hi_top_fade.jpg"><img id="m10" src="assets/looks/curtains.jpg"><img id="m11" src="assets/looks/liberty_spikes.jpg">
+          <img id="m12" src="assets/looks/quiff.jpg"><img id="m13" src="assets/looks/cornrows.jpg"><img id="m14" src="assets/looks/french_crop.jpg"><img id="m15" src="assets/looks/two_block.jpg">
+          <div class="fade"></div>
+        </div>
+        <div class="q display" id="q">Which one's <span class="hi">you?</span></div>
+      </section>
+
+      <!-- S2 3.2–5.6 -->
+      <section id="s2" class="clip" data-start="3.2" data-duration="2.4" data-track-index="0">
+        <div class="t display"><span id="t1">See it</span><span id="t2"><em>before</em></span><span id="t3" class="hi">the cut.</span></div>
+      </section>
+
+      <!-- APP 5.6–21.6 (untimed wrapper; timeline shows/hides it) -->
+      <div id="phoneScene" class="layer">
+        <div class="cap display" id="cap1">One <span class="hi">selfie.</span></div>
+        <div class="cap display" id="cap2"><span class="hi" id="count">77</span> styles.<br><em>Your face.</em></div>
+        <div class="cap display" id="cap3">Every <span class="hi">angle.</span></div>
+        <div class="hud" id="hud"><span id="hF">FRONT</span><span id="hR">RIGHT</span><span id="hB">BACK</span><span id="hL">LEFT</span></div>
+
+        <div class="card" id="c0" style="left:30px;top:780px"><img src="assets/looks/low_fade.jpg"></div>
+        <div class="card" id="c1" style="left:820px;top:840px"><img src="assets/looks/side_part.jpg"></div>
+        <div class="card" id="c2" style="left:30px;top:1060px"><img src="assets/looks/curly.jpg"></div>
+        <div class="card" id="c3" style="left:820px;top:1120px"><img src="assets/looks/high_and_tight.jpg"></div>
+        <div class="card" id="c4" style="left:30px;top:1340px"><img src="assets/looks/viking_braids.jpg"></div>
+        <div class="card" id="c5" style="left:820px;top:1400px"><img src="assets/looks/spiky.jpg"></div>
+        <div class="card" id="c6" style="left:30px;top:1620px"><img src="assets/looks/comb_over.jpg"></div>
+        <div class="card" id="c7" style="left:820px;top:1660px"><img src="assets/looks/locs.jpg"></div>
+
+        <div class="phone" id="phone"><div class="screen"></div></div>
+      </div>
+      <div id="screenSlot" class="layer">
+        <div id="slot">
+          <video id="vUpload" class="clip" data-start="5.6" data-duration="4.0" data-track-index="2" src="assets/b_upload.mp4" muted playsinline></video>
+          <video id="vGallery" class="clip" data-start="9.6" data-duration="6.0" data-track-index="2" src="assets/c_gallery.mp4" muted playsinline></video>
+          <video id="v360" class="clip" data-start="15.6" data-duration="5.766" data-track-index="2" src="assets/d_360.mp4" muted playsinline></video>
+        </div>
+      </div>
+
+      <!-- S5 21.6–25.6: grid flips in, then the line for barbers -->
+      <section id="s5" class="clip" data-start="21.6" data-duration="4.0" data-track-index="0">
+        <div id="grid">
+          <div id="g0"><img src="assets/looks/box_braids.jpg"></div><div id="g1"><img src="assets/looks/textured_crop.jpg"></div><div id="g2"><img src="assets/looks/undercut.jpg"></div>
+          <div id="g3"><img src="assets/looks/edgar_cut.jpg"></div><div id="g4"><img src="assets/looks/flat_top.jpg"></div><div id="g5"><img src="assets/looks/perm.jpg"></div>
+          <div id="g6"><img src="assets/looks/faux_hawk.jpg"></div><div id="g7"><img src="assets/looks/bowl_cut.jpg"></div><div id="g8"><img src="assets/looks/pompadour.jpg"></div>
+          <div id="g9"><img src="assets/looks/afro.jpg"></div><div id="g10"><img src="assets/looks/mullet.jpg"></div><div id="g11"><img src="assets/looks/slick_back.jpg"></div>
+        </div>
+        <div class="scrim" id="scrim"></div>
+        <div class="say display"><span id="y1">Show</span><span id="y2">your <span class="hi">barber.</span></span></div>
+      </section>
+
+      <!-- S6 25.6–30 end card -->
+      <section id="s6" class="clip" data-start="25.6" data-duration="4.4" data-track-index="0">
+        <div class="ring" id="ring"></div>
+        <div class="logo" id="logo"><span class="pole" data-layout-allow-overflow><i id="pole"></i></span>Gunting<b>Lab</b></div>
+        <div class="tag display" id="tag">See it before <span class="hi">the cut.</span></div>
+        <div class="url" id="url">guntinglab.my</div>
+        <div class="sub mono" id="sub">Get it on Android</div>
+      </section>
+
+      <div class="flash" id="flash"></div>
+      <div class="grain"></div>
+
+      <!-- original track (promo/make_music.py), 150 BPM: one beat = 0.4 s -->
+      <audio id="music" data-start="0" data-duration="30" data-track-index="4" data-volume="0.75" src="assets/music.wav"></audio>
+      <audio id="sw1" data-start="3.2" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sw2" data-start="5.6" data-duration="0.5" data-track-index="5" data-volume="0.35" src="assets/swoosh.wav"></audio>
+      <audio id="sw3" data-start="9.6" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sw4" data-start="15.6" data-duration="0.5" data-track-index="5" data-volume="0.3" src="assets/swoosh.wav"></audio>
+      <audio id="sw5" data-start="21.6" data-duration="0.5" data-track-index="5" data-volume="0.35" src="assets/swoosh.wav"></audio>
+      <audio id="sw6" data-start="25.6" data-duration="0.5" data-track-index="5" data-volume="0.4" src="assets/swoosh.wav"></audio>
+      <audio id="ck1" data-start="7.9" data-duration="0.08" data-track-index="6" data-volume="0.6" src="assets/click.wav"></audio>
+      <audio id="ck2" data-start="16.9" data-duration="0.08" data-track-index="6" data-volume="0.6" src="assets/click.wav"></audio>
+      <audio id="ck3" data-start="18.2" data-duration="0.08" data-track-index="6" data-volume="0.6" src="assets/click.wav"></audio>
+      <audio id="ck4" data-start="19.5" data-duration="0.08" data-track-index="6" data-volume="0.6" src="assets/click.wav"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out", E4 = "power4.out", POP = "back.out(2.2)";
+      const B = 0.4; // one beat
+
+      /* beat glow: every beat outside the build */
+      tl.fromTo("#beat", { opacity: 0.8 }, { opacity: 0, duration: B, ease: "power2.out", repeat: 7 }, 0);
+      tl.fromTo("#beat", { opacity: 0.9 }, { opacity: 0, duration: B, ease: "power2.out", repeat: 58 }, 5.6);
+
+      /* S1 montage: 16 looks, one per eighth note, each with a small punch-in */
+      for (let i = 0; i < 16; i++) {
+        const t = i * B / 2;
+        tl.set("#m" + i, { visibility: "visible" }, t);
+        if (i < 15) tl.set("#m" + i, { visibility: "hidden" }, t + B / 2);
+        tl.fromTo("#m" + i, { scale: 1.14 }, { scale: 1.0, duration: i < 15 ? B / 2 : 0.8, ease: "power2.out" }, t);
+      }
+      tl.fromTo("#q", { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: POP }, 1.2);
+      tl.to("#q", { scale: 1.06, duration: 1.5, ease: "none" }, 1.7);
+
+      /* S2 one word-group per beat, then push in to the drop */
+      tl.fromTo("#t1", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.3, ease: E4 }, 3.2);
+      tl.fromTo("#t2", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: E4 }, 3.6);
+      tl.fromTo("#t3", { opacity: 0, y: 80, rotation: -4 }, { opacity: 1, y: 0, rotation: 0, duration: 0.35, ease: POP }, 4.0);
+      tl.to("#s2 .t", { scale: 1.18, duration: 1.2, ease: "power2.in" }, 4.4);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: 0.1, ease: "none" }, 5.5);
+      tl.to("#flash", { opacity: 0, duration: 0.35, ease: "power2.out" }, 5.6);
+
+      /* phone scene */
+      const DEV = ["#phone", "#slot"];
+      tl.set(["#phoneScene", "#screenSlot"], { autoAlpha: 1 }, 5.6);
+      tl.set(["#phoneScene", "#screenSlot"], { autoAlpha: 0 }, 21.6);
+      tl.set("#phone", { transformOrigin: "280px 357px" }, 5.6);
+      tl.set("#slot", { transformOrigin: "262px 339px" }, 5.6);
+      tl.fromTo(DEV, { y: 800, rotationX: 26, rotationY: -18, opacity: 0 }, { y: 0, rotationX: 6, rotationY: -9, opacity: 1, duration: 0.8, ease: E4 }, 5.6);
+      tl.to(DEV, { rotationY: 9, rotationX: 3, duration: 4.0, ease: "sine.inOut" }, 6.4);
+      tl.to(DEV, { rotationY: -6, rotationX: 4, duration: 5.6, ease: "sine.inOut" }, 10.4);
+      /* 360: straighten and punch in on the photo */
+      tl.to(DEV, { rotationY: 0, rotationX: 0, scale: 1.38, y: -30, duration: 0.8, ease: E4 }, 15.6);
+      tl.to(DEV, { scale: 1.43, duration: 4.6, ease: "none" }, 16.4);
+      tl.to(DEV, { scale: 0.6, opacity: 0, rotationY: 30, duration: 0.5, ease: "power3.in" }, 21.1);
+
+      const capIn = (id, t) => tl.fromTo(id, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: POP }, t);
+      const capOut = (id, t) => tl.to(id, { opacity: 0, y: -20, duration: 0.25, ease: "power2.in" }, t);
+      tl.set(["#cap1", "#cap2", "#cap3", "#hud"], { opacity: 0 }, 5.6);
+      capIn("#cap1", 5.8); capOut("#cap1", 9.3);
+      capIn("#cap2", 9.7); capOut("#cap2", 15.3);
+      capIn("#cap3", 15.7); capOut("#cap3", 21.0);
+
+      const counter = { v: 0 };
+      tl.fromTo(counter, { v: 0 }, { v: 77, duration: 1.6, ease: "power2.out",
+        onUpdate: () => { document.getElementById("count").textContent = Math.round(counter.v); } }, 9.7);
+
+      /* looks pop out beside the phone, one per beat */
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 ? 1 : -1;
+        tl.fromTo("#c" + i, { opacity: 0, scale: 0.3, x: -side * 160, rotation: 0 },
+          { opacity: 1, scale: 1, x: 0, rotation: side * 8, duration: 0.45, ease: POP }, 10.0 + i * B);
+        tl.to("#c" + i, { y: -24, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 3 }, 10.45 + i * B);
+        tl.to("#c" + i, { opacity: 0, scale: 0.6, x: -side * 120, duration: 0.3, ease: "power2.in" }, 15.2 + i * 0.03);
+      }
+
+      /* angle chips follow the cuts in d_360.mp4 */
+      tl.fromTo("#hud", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: E }, 15.8);
+      const OFF = { color: "#9494B0", backgroundColor: "rgba(20,20,28,.92)", borderColor: "#2A2A3C" };
+      const ON = { color: "#14101f", backgroundColor: "#FFD23F", borderColor: "#FFD23F" };
+      const chip = (id, t) => { tl.set("#hud span", OFF, t); tl.set(id, ON, t); tl.fromTo(id, { scale: 1.25 }, { scale: 1, duration: 0.3, ease: POP }, t); };
+      chip("#hF", 15.6); chip("#hR", 16.9); chip("#hB", 18.2); chip("#hL", 19.5);
+      tl.to("#hud", { opacity: 0, duration: 0.25 }, 21.0);
+
+      /* S5 grid flips in on sixteenths, then the line */
+      for (let i = 0; i < 12; i++) {
+        tl.fromTo("#g" + i, { rotationY: -90, opacity: 0 }, { rotationY: 0, opacity: 1, duration: 0.35, ease: E }, 21.6 + i * 0.1);
+      }
+      tl.to("#grid", { scale: 1.08, duration: 4.0, ease: "none" }, 21.6);
+      tl.to("#scrim", { opacity: 1, duration: 0.4, ease: "power2.out" }, 23.0);
+      tl.fromTo("#y1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.35, ease: E4 }, 23.2);
+      tl.fromTo("#y2", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: POP }, 23.6);
+
+      /* S6 end card */
+      tl.fromTo("#ring", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: E4 }, 25.6);
+      tl.to("#ring", { rotation: 50, duration: 4.4, ease: "none" }, 25.6);
+      tl.fromTo("#pole", { y: 0 }, { y: 128 * 4, duration: 4.4, ease: "none" }, 25.6);
+      tl.fromTo("#logo", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: POP }, 25.6);
+      tl.fromTo("#tag", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: E }, 26.0);
+      tl.fromTo("#url", { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: POP }, 26.4);
+      tl.to("#url", { scale: 1.05, duration: B, ease: "sine.inOut", yoyo: true, repeat: 5 }, 27.2);
+      tl.fromTo("#sub", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 26.8);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

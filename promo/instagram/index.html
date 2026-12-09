@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>GuntingLab — Instagram Posters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0A0F; --bg2:#101018; --card:#14141C; --card2:#1C1C28; --line:#2A2A3C;
+  --ink:#F5F5FF; --muted:#9494B0; --dim:#6B6B88;
+  --violet:#7C3AED; --lilac:#A78BFA; --glow:rgba(124,58,237,.35); --red:#FF4D6D; --green:#34D399;
+  --display:'Big Shoulders Display', Impact, sans-serif;
+  --body:'Instrument Sans', system-ui, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+/* gallery mode: all posters stacked; render mode (#n): one poster at 0,0 */
+.gallery{display:flex;flex-wrap:wrap;gap:40px;padding:40px;justify-content:center}
+body.render{background:var(--bg)}
+body.render .gallery{padding:0;gap:0;display:block}
+body.render .poster{display:none}
+body.render .poster.on{display:flex}
+
+.poster{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:72px 72px 0}
+.poster::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:20;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.poster::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px 600px at 85% 5%,rgba(124,58,237,.28),transparent 65%),radial-gradient(500px 500px at 0% 95%,rgba(167,139,250,.10),transparent 60%)}
+.poster > *{position:relative;z-index:1;flex-shrink:0}
+
+/* shared bits */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.tag{font-family:var(--mono);font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--lilac);display:flex;align-items:center;gap:16px}
+.tag::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--violet);box-shadow:0 0 16px var(--violet)}
+.num{font-family:var(--mono);font-size:22px;color:var(--dim);letter-spacing:.1em}
+h1{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.88;font-size:124px;letter-spacing:-.005em}
+h1 .o{color:transparent;-webkit-text-stroke:3px var(--lilac)}
+h1 .v{color:var(--lilac)}
+.sub{font-size:32px;line-height:1.4;color:var(--muted);margin-top:26px;max-width:880px}
+.sub b{color:var(--ink);font-weight:600}
+.foot{margin-top:auto;height:120px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-left:-72px;margin-right:-72px;padding:0 72px}
+.brand{display:flex;align-items:center;gap:18px;font-family:var(--display);font-weight:900;font-size:40px;letter-spacing:.02em;text-transform:uppercase}
+.brand b{color:var(--lilac);font-weight:900}
+.pole{width:14px;height:46px;border-radius:8px;overflow:hidden;position:relative;box-shadow:0 0 0 2px var(--line),0 0 20px var(--glow)}
+.pole::before{content:"";position:absolute;inset:-40px 0;background:repeating-linear-gradient(135deg,var(--lilac) 0 7px,var(--ink) 7px 14px,var(--red) 14px 21px,var(--ink) 21px 28px)}
+.foot .cta{font-family:var(--mono);font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.foot .cta b{color:var(--ink);font-weight:500}
+.ph{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------- 01 face shapes ---------- */
+.faces{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+.face{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;height:322px}
+.face .img{width:236px;flex:none;background:#999}
+.face .txt{padding:28px 26px;display:flex;flex-direction:column}
+.face svg{width:44px;height:52px;margin-bottom:14px}
+.face h3{font-family:var(--display);font-weight:900;font-size:50px;line-height:.95;text-transform:uppercase}
+.face h3 small{display:block;font-family:var(--mono);font-weight:500;font-size:17px;letter-spacing:.12em;color:var(--dim);margin-top:6px}
+.face p{font-size:22px;line-height:1.35;color:var(--muted);margin-top:12px}
+.face .try{margin-top:auto;font-family:var(--mono);font-size:18px;letter-spacing:.06em;color:var(--lilac);text-transform:uppercase}
+
+/* ---------- 02 talk to barber ---------- */
+.talk{margin-top:52px;display:flex;flex-direction:column;gap:22px}
+.row{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;gap:0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px 30px}
+.say{font-size:29px;line-height:1.3;display:flex;gap:16px;align-items:flex-start}
+.say .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;margin-top:1px}
+.bad{color:var(--muted)}
+.bad .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.bad .ic{background:rgba(255,77,109,.15);color:var(--red)}
+.good{color:var(--ink);font-weight:600}
+.good .ic{background:rgba(52,211,153,.15);color:var(--green)}
+.arrow{color:var(--lilac);font-size:34px;text-align:center}
+.punch{margin-top:44px;font-family:var(--display);font-weight:900;font-size:76px;text-transform:uppercase;line-height:.95}
+.punch span{color:var(--lilac)}
+
+/* ---------- 03 myths ---------- */
+.myths{margin-top:40px;display:flex;flex-direction:column;gap:18px}
+.myth{border-radius:28px;overflow:hidden;border:1px solid var(--line)}
+.myth > div{padding:17px 30px;display:flex;gap:24px;align-items:baseline}
+.myth .m{background:var(--card)}
+.myth .f{background:linear-gradient(90deg,rgba(124,58,237,.22),rgba(124,58,237,.06))}
+.lbl{flex:none;width:118px;font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:.14em;padding:8px 0;text-align:center;border-radius:999px}
+.m .lbl{color:var(--red);border:2px solid rgba(255,77,109,.5)}
+.f .lbl{color:#fff;background:var(--violet)}
+.m p{font-size:27px;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,77,109,.7);text-decoration-thickness:2px}
+.f p{font-size:28px;line-height:1.3;font-weight:500}
+
+/* ---------- 04 barber etiquette ---------- */
+.list5{margin-top:52px;display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:36px;padding:26px 0;border-bottom:1px solid var(--line)}
+.li:first-child{border-top:1px solid var(--line)}
+.li .n{font-family:var(--display);font-weight:900;font-size:96px;line-height:.8;width:120px;color:transparent;-webkit-text-stroke:2.5px var(--lilac)}
+.li h4{font-size:36px;font-weight:600;line-height:1.2}
+.li p{font-size:24px;color:var(--muted);margin-top:6px}
+
+/* ---------- 05 fade dictionary ---------- */
+.fades{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.fade{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.fade .img{height:300px;background:#999;position:relative}
+.fade .img .lvl{position:absolute;left:0;right:0;border-top:3px dashed var(--lilac);box-shadow:0 0 12px var(--violet)}
+.fade .img .lvl::after{content:attr(data-l);position:absolute;right:12px;top:-36px;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.1em;background:var(--violet);color:#fff;padding:4px 10px;border-radius:999px}
+.fade .pill{position:absolute;left:16px;top:16px;font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.1em;background:var(--violet);color:#fff;padding:6px 12px;border-radius:999px}
+.fade .txt{padding:26px 26px 30px}
+.fade h3{font-family:var(--display);font-weight:900;font-size:58px;line-height:.9;text-transform:uppercase}
+.fade p{font-size:23px;line-height:1.38;color:var(--muted);margin-top:12px}
+.fade .for{margin-top:16px;font-family:var(--mono);font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--lilac);line-height:1.5}
+.note{margin-top:26px;font-size:27px;color:var(--muted);display:flex;gap:18px;align-items:center;background:var(--card2);border-radius:20px;padding:22px 28px}
+.note b{color:var(--ink)}
+
+/* ---------- 06 schedule ---------- */
+.sched{margin-top:60px;display:flex;flex-direction:column;gap:34px}
+.bar h4{display:flex;justify-content:space-between;align-items:baseline;font-size:32px;font-weight:600;margin-bottom:14px}
+.bar h4 span{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--lilac)}
+.track{height:30px;background:var(--card2);border-radius:999px;position:relative}
+.fill{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--lilac));box-shadow:0 0 24px -4px var(--violet)}
+.axis{display:flex;justify-content:space-between;margin-top:18px;font-family:var(--mono);font-size:20px;color:var(--dim)}
+
+/* ---------- 07 poll ---------- */
+.p7{padding:0}
+.p7 .head{padding:72px 72px 0}
+.vs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:44px;position:relative}
+.side{position:relative;overflow:hidden;background:#999}
+.side .ph{object-position:50% 30%}
+.side::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,10,15,.95))}
+.side .cap{position:absolute;left:40px;right:40px;bottom:40px;z-index:2}
+.side .cap .k{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:64px;background:var(--violet);box-shadow:0 0 0 6px rgba(124,58,237,.3);margin-bottom:22px}
+.side:nth-child(2) .cap .k{background:var(--ink);color:var(--bg);box-shadow:0 0 0 6px rgba(245,245,255,.2)}
+.side .cap h3{font-family:var(--display);font-weight:900;font-size:76px;line-height:.9;text-transform:uppercase}
+.side .cap p{font-size:24px;color:#cfcfe6;margin-top:10px}
+.vsdot{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;width:130px;height:130px;border-radius:50%;background:var(--bg);border:3px solid var(--lilac);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:56px;box-shadow:0 0 40px var(--glow)}
+.p7 .foot{margin:0;padding:0 72px}
+
+/* ---------- 08 products ---------- */
+.prods{margin-top:40px;display:flex;flex-direction:column;gap:18px}
+.prod{display:flex;gap:30px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;align-items:center}
+.prod .img{width:164px;height:164px;border-radius:20px;overflow:hidden;flex:none;background:#999}
+.prod .body{flex:1}
+.prod h3{font-family:var(--display);font-weight:900;font-size:62px;line-height:.9;text-transform:uppercase}
+.meters{display:flex;gap:40px;margin:14px 0 12px}
+.meter{font-family:var(--mono);font-size:17px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.dots{display:flex;gap:7px;margin-top:8px}
+.dots i{width:30px;height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.dots i.on{background:var(--lilac);border-color:var(--lilac)}
+.prod p{font-size:24px;color:var(--muted)}
+.prod p b{color:var(--ink);font-weight:600}
+.tip{margin-top:24px;display:flex;gap:22px;align-items:center;font-size:27px;line-height:1.35;color:var(--muted)}
+.tip .pea{flex:none;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9c8ff,var(--violet));box-shadow:0 0 30px var(--glow)}
+.tip b{color:var(--ink)}
+
+/* ---------- 09 grid ---------- */
+.grid6{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g{position:relative;border-radius:24px;overflow:hidden;height:356px;background:#999}
+.g::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,10,15,.92))}
+.g .ph{object-position:50% 25%}
+.g span{position:absolute;left:22px;bottom:18px;z-index:2;font-family:var(--display);font-weight:900;font-size:42px;text-transform:uppercase;line-height:1}
+.g em{position:absolute;left:18px;top:18px;z-index:2;font-style:normal;font-family:var(--mono);font-weight:700;font-size:18px;background:rgba(10,10,15,.75);border:1px solid var(--line);padding:6px 12px;border-radius:999px;color:var(--lilac)}
+.ask{margin-top:34px;font-size:32px;color:var(--muted)}
+.ask b{color:var(--ink)}
+
+/* ---------- 10 app ---------- */
+.p10 h1{font-size:120px}
+.phones{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:34px;margin-top:10px;position:relative}
+.phone{width:270px;height:520px;border-radius:52px;background:#05050a;border:10px solid #22222e;overflow:hidden;position:relative;box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 2px #33334a,0 0 70px -10px var(--glow)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.big{width:300px;height:580px;transform:rotate(3deg)}
+.phone.sm{transform:rotate(-5deg);opacity:.92}
+.step{position:absolute;font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:.12em;background:var(--violet);color:#fff;padding:9px 16px;border-radius:999px;z-index:3;box-shadow:0 8px 24px -6px var(--glow)}
+.bolt{width:96px;height:96px;border-radius:50%;background:var(--card2);border:2px solid var(--lilac);display:grid;place-items:center;flex:none;font-size:44px;color:var(--lilac);box-shadow:0 0 30px var(--glow);z-index:2}
+.chips{display:flex;gap:16px;justify-content:center;margin:18px 0 30px}
+.chip{font-size:24px;font-weight:600;padding:14px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.chip b{color:var(--lilac)}
+</style>
+</head>
+<body>
+<div class="gallery">
+
+<!-- 01 · BENTUK MUKA -->
+<section class="poster" data-n="1">
+  <div class="top"><div class="tag">Panduan Gaya</div><div class="num">01 / 10</div></div>
+  <h1>Ketahui bentuk<br><span class="o">muka anda</span></h1>
+  <p class="sub">Pilih gaya ikut <b>bentuk muka</b>, bukan ikut trend.</p>
+  <div class="faces">
+    <div class="face"><div class="img"><img class="ph" src="img/quiff.jpg"></div><div class="txt">
+      <svg viewBox="0 0 44 52"><ellipse cx="22" cy="26" rx="18" ry="23" fill="none" stroke="#A78BFA" stroke-width="3"/></svg>
+      <h3>Bujur<small>OVAL</small></h3><p>Hampir semua gaya sesuai. Bertuah!</p><div class="try">Cuba → Quiff</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/pompadour.jpg"></div><div class="txt">
+      <svg viewBox="0 0 44 52"><circle cx="22" cy="26" r="19" fill="none" stroke="#A78BFA" stroke-width="3"/></svg>
+      <h3>Bulat<small>ROUND</small></h3><p>Tinggikan atas, tepi pendek.</p><div class="try">Cuba → Pompadour</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/buzz_cut.jpg"></div><div class="txt">
+      <svg viewBox="0 0 44 52"><rect x="4" y="7" width="36" height="38" rx="6" fill="none" stroke="#A78BFA" stroke-width="3"/></svg>
+      <h3>Petak<small>SQUARE</small></h3><p>Rahang dah tegas, biar ringkas.</p><div class="try">Cuba → Buzz Cut</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/french_crop.jpg"></div><div class="txt">
+      <svg viewBox="0 0 44 52"><rect x="9" y="2" width="26" height="48" rx="12" fill="none" stroke="#A78BFA" stroke-width="3"/></svg>
+      <h3>Panjang<small>OBLONG</small></h3><p>Jangan tinggi sangat. Fringe bantu.</p><div class="try">Cuba → French Crop</div></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">📌 <b>Simpan</b> untuk rujukan</div></div>
+</section>
+
+<!-- 02 · CAKAP DENGAN BARBER -->
+<section class="poster" data-n="2">
+  <div class="top"><div class="tag">Tips Barber</div><div class="num">02 / 10</div></div>
+  <h1>Jangan cakap<br><span class="o">macam ni.</span></h1>
+  <div class="talk">
+    <div class="row"><div class="say bad"><div class="ic">✕</div><span class="t">"Potong pendek sikit je bang"</span></div><div class="arrow">→</div><div class="say good"><div class="ic">✓</div><span>"Tepi fade no. 1, atas tinggal 2 inci"</span></div></div>
+    <div class="row"><div class="say bad"><div class="ic">✕</div><span class="t">"Macam hari tu la"</span></div><div class="arrow">→</div><div class="say good"><div class="ic">✓</div><span>Tunjuk gambar: depan, tepi &amp; belakang</span></div></div>
+    <div class="row"><div class="say bad"><div class="ic">✕</div><span class="t">"Ikut abang la"</span></div><div class="arrow">→</div><div class="say good"><div class="ic">✓</div><span>"Nak senang sikat, saya kerja pejabat"</span></div></div>
+    <div class="row"><div class="say bad"><div class="ic">✕</div><span class="t">Diam, balik rumah baru marah</span></div><div class="arrow">→</div><div class="say good"><div class="ic">✓</div><span>Cakap awal kalau rasa tak kena</span></div></div>
+  </div>
+  <div class="punch">Barber bukan<br><span>ahli nujum.</span> 😂</div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Tag</b> kawan yang selalu "biasa je"</div></div>
+</section>
+
+<!-- 03 · MITOS VS FAKTA -->
+<section class="poster" data-n="3">
+  <div class="top"><div class="tag">Mitos vs Fakta</div><div class="num">03 / 10</div></div>
+  <h1>Kau percaya<br><span class="o">yang mana?</span></h1>
+  <div class="myths">
+    <div class="myth"><div class="m"><span class="lbl">MITOS</span><p>Selalu potong, rambut cepat panjang.</p></div>
+      <div class="f"><span class="lbl">FAKTA</span><p>Rambut tumbuh dari akar. Potong cuma kemaskan hujung.</p></div></div>
+    <div class="myth"><div class="m"><span class="lbl">MITOS</span><p>Selalu pakai topi boleh buat botak.</p></div>
+      <div class="f"><span class="lbl">FAKTA</span><p>Topi biasa tak sebabkan botak. Elak yang terlalu ketat je.</p></div></div>
+    <div class="myth"><div class="m"><span class="lbl">MITOS</span><p>Wajib syampu setiap hari.</p></div>
+      <div class="f"><span class="lbl">FAKTA</span><p>2–3 kali seminggu cukup untuk ramai orang. Terlebih boleh buat kulit kepala kering.</p></div></div>
+    <div class="myth"><div class="m"><span class="lbl">MITOS</span><p>Fade untuk budak muda je.</p></div>
+      <div class="f"><span class="lbl">FAKTA</span><p>Low fade + side part: kemas untuk kerja, umur berapa pun.</p></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Share</b> dengan member</div></div>
+</section>
+
+<!-- 04 · ETIKA KEDAI BARBER -->
+<section class="poster" data-n="4">
+  <div class="top"><div class="tag">Budaya Barber</div><div class="num">04 / 10</div></div>
+  <h1>5 perkara<br><span class="v">barber nak</span><br><span class="o">kau tahu.</span></h1>
+  <div class="list5">
+    <div class="li"><div class="n">01</div><div><h4>Datang ikut masa temujanji</h4><p>Lambat 10 minit = giliran orang lain tergugat.</p></div></div>
+    <div class="li"><div class="n">02</div><div><h4>Rambut bersih, tanpa pomade tebal</h4><p>Senang sikat, senang potong, hasil lebih tepat.</p></div></div>
+    <div class="li"><div class="n">03</div><div><h4>Bawa gambar rujukan</h4><p>Satu gambar ganti seribu penerangan.</p></div></div>
+    <div class="li"><div class="n">04</div><div><h4>Kepala ikut arah tangan barber</h4><p>Main phone boleh, tapi jangan tunduk sangat.</p></div></div>
+    <div class="li"><div class="n">05</div><div><h4>Puas hati? Tinggal review &amp; tag</h4><p>Itu iklan percuma paling bernilai untuk dia.</p></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Barber happy, <b>rambut cantik</b></div></div>
+</section>
+
+<!-- 05 · KAMUS FADE -->
+<section class="poster" data-n="5">
+  <div class="top"><div class="tag">Kamus Barber</div><div class="num">05 / 10</div></div>
+  <h1>Low, high,<br><span class="o">skin.</span> Apa beza?</h1>
+  <p class="sub">Semua dipanggil <b>fade</b>. Bezanya: <b>di mana</b> ia bermula.</p>
+  <div class="fades">
+    <div class="fade"><div class="img"><img class="ph" src="img/low_fade.jpg" style="object-position:50% 20%"><span class="pill">RENDAH</span></div>
+      <div class="txt"><h3>Low<br>Fade</h3><p>Bermula rendah, dekat telinga. Paling selamat.</p><div class="for">Sesuai: kerja pejabat, first-timer</div></div></div>
+    <div class="fade"><div class="img"><img class="ph" src="img/high_and_tight.jpg" style="object-position:50% 20%"><span class="pill">TINGGI</span></div>
+      <div class="txt"><h3>High<br>Fade</h3><p>Bermula tinggi di sisi kepala. Kontras kuat.</p><div class="for">Sesuai: gaya tegas, rambut atas pendek</div></div></div>
+    <div class="fade"><div class="img"><img class="ph" src="img/high_skin_fade.webp" style="object-position:50% 20%"><span class="pill">SAMPAI KULIT</span></div>
+      <div class="txt"><h3>Skin<br>Fade</h3><p>Tepi sampai nampak kulit. Paling bersih.</p><div class="for">Sesuai: nak fresh, sanggup touch-up selalu</div></div></div>
+  </div>
+  <div class="note">💡 <span>Tak pasti? Minta <b>low fade dulu</b>. Boleh naikkan, tak boleh turunkan.</span></div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">📌 <b>Simpan</b> sebelum ke barber</div></div>
+</section>
+
+<!-- 06 · BILA PATUT POTONG -->
+<section class="poster" data-n="6">
+  <div class="top"><div class="tag">Jadual Gunting</div><div class="num">06 / 10</div></div>
+  <h1>Bila patut<br><span class="o">potong lagi?</span></h1>
+  <p class="sub">Panduan kasar ikut gaya. Rambut setiap orang tumbuh lebih kurang <b>1.25 cm sebulan</b>.</p>
+  <div class="sched">
+    <div class="bar"><h4>Skin / High Fade <span>2–3 minggu</span></h4><div class="track"><div class="fill" style="left:16.6%;width:8.4%"></div></div></div>
+    <div class="bar"><h4>Low Fade / Taper <span>3–4 minggu</span></h4><div class="track"><div class="fill" style="left:25%;width:8.4%"></div></div></div>
+    <div class="bar"><h4>Crop &amp; Quiff <span>4–6 minggu</span></h4><div class="track"><div class="fill" style="left:33.3%;width:16.7%"></div></div></div>
+    <div class="bar"><h4>Rambut sederhana <span>6–8 minggu</span></h4><div class="track"><div class="fill" style="left:50%;width:16.7%"></div></div></div>
+    <div class="bar"><h4>Rambut panjang (trim hujung) <span>8–12 minggu</span></h4><div class="track"><div class="fill" style="left:66.6%;width:33.4%"></div></div></div>
+    <div class="axis"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12 minggu</span></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Dah berapa minggu <b>kau?</b></div></div>
+</section>
+
+<!-- 07 · POLL A vs B -->
+<section class="poster p7" data-n="7">
+  <div class="head">
+    <div class="top"><div class="tag">Undian Minggu Ini</div><div class="num">07 / 10</div></div>
+    <h1>Pilih satu.<br><span class="o">Komen A / B.</span></h1>
+  </div>
+  <div class="vs">
+    <div class="side"><img class="ph" src="img/pompadour.jpg"><div class="cap"><div class="k">A</div><h3>Pompadour</h3><p>Klasik, tinggi, berkilat.</p></div></div>
+    <div class="side"><img class="ph" src="img/textured_crop.jpg"><div class="cap"><div class="k">B</div><h3>Textured<br>Crop</h3><p>Santai, matte, mudah jaga.</p></div></div>
+    <div class="vsdot">VS</div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Jawab di <b>komen</b> 👇</div></div>
+</section>
+
+<!-- 08 · POMADE CLAY WAX -->
+<section class="poster" data-n="8">
+  <div class="top"><div class="tag">Produk Rambut</div><div class="num">08 / 10</div></div>
+  <h1>Pomade, clay<br><span class="o">atau wax?</span></h1>
+  <div class="prods">
+    <div class="prod"><div class="img"><img class="ph" src="img/slick_back.jpg"></div><div class="body"><h3>Pomade</h3>
+      <div class="meters"><div class="meter">Pegangan<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div><div class="meter">Kilat<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div></div>
+      <p>Sesuai: <b>Slick Back, Pompadour, Side Part</b></p></div></div>
+    <div class="prod"><div class="img"><img class="ph" src="img/textured_crop.jpg"></div><div class="body"><h3>Clay</h3>
+      <div class="meters"><div class="meter">Pegangan<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div><div class="meter">Kilat<div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div>
+      <p>Sesuai: <b>Textured Crop, French Crop</b></p></div></div>
+    <div class="prod"><div class="img"><img class="ph" src="img/quiff.jpg"></div><div class="body"><h3>Wax</h3>
+      <div class="meters"><div class="meter">Pegangan<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div><div class="meter">Kilat<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div></div>
+      <p>Sesuai: <b>Quiff, rambut pendek kasual</b></p></div></div>
+  </div>
+  <div class="tip"><div class="pea"></div><span>Ambil <b>sebesar kacang pea</b>, gosok di tapak tangan, sapu dari <b>belakang ke depan</b>.</span></div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Kau team <b>yang mana?</b></div></div>
+</section>
+
+<!-- 09 · 6 GAYA -->
+<section class="poster" data-n="9">
+  <div class="top"><div class="tag">Inspirasi Gaya</div><div class="num">09 / 10</div></div>
+  <h1>6 gaya, 1 kerusi.<br><span class="o">Mana satu kau?</span></h1>
+  <div class="grid6">
+    <div class="g"><img class="ph" src="img/wolf_cut.jpg"><em>01</em><span>Wolf Cut</span></div>
+    <div class="g"><img class="ph" src="img/two_block.jpg"><em>02</em><span>Two Block</span></div>
+    <div class="g"><img class="ph" src="img/curtains.jpg"><em>03</em><span>Curtains</span></div>
+    <div class="g"><img class="ph" src="img/mullet.jpg"><em>04</em><span>Mullet</span></div>
+    <div class="g"><img class="ph" src="img/edgar_cut.jpg"><em>05</em><span>Edgar Cut</span></div>
+    <div class="g"><img class="ph" src="img/undercut.jpg"><em>06</em><span>Undercut</span></div>
+  </div>
+  <p class="ask">Undi paling banyak, <b>kami buat tutorial.</b></p>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Komen <b>01–06</b> 👇</div></div>
+</section>
+
+<!-- 10 · APP -->
+<section class="poster p10" data-n="10">
+  <div class="top"><div class="tag">Kenali GuntingLab</div><div class="num">10 / 10</div></div>
+  <h1>Cuba dulu,<br><span class="o">baru gunting.</span></h1>
+  <p class="sub">Salah potong? Sebulan nak tumbuh. <b>Preview cuma 10 saat.</b></p>
+  <div class="phones">
+    <div style="position:relative"><span class="step" style="left:-10px;top:30px">1 · SELFIE</span><div class="phone sm"><img src="img/selfie.jpg"></div></div>
+    <div class="bolt">→</div>
+    <div style="position:relative"><span class="step" style="right:-18px;bottom:70px">2 · HASIL</span><div class="phone big"><img src="img/front.jpg"></div></div>
+  </div>
+  <div class="chips"><div class="chip"><b>77</b> gaya</div><div class="chip">Pandangan <b>360°</b></div><div class="chip">Tunjuk terus pada <b>barber</b></div></div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Cuba di <b>guntinglab.my</b></div></div>
+</section>
+
+</div>
+<script>
+const n = location.hash.slice(1);
+if (n) {
+  document.body.classList.add('render');
+  const p = document.querySelector('.poster[data-n="' + n + '"]');
+  if (p) p.classList.add('on');
+}
+</script>
+</body>
+</html>

@@ -29,9 +29,9 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 |---|---|---|
 | hero.eyebrow | Pratonton gaya rambut AI | AI hairstyle preview |
 | hero.def | gun·ting (kk.) — memotong rambut | gun·ting (n.) — Malay for scissors |
-| hero.h1a | Pilih gaya | Try the cut |
-| hero.h1b | dengan | before |
-| hero.h1c | yakin. | the cut. |
+| hero.h1a | Pilih gaya | Pick your style |
+| hero.h1b | dengan | with |
+| hero.h1c | yakin. | confidence. |
 | hero.lede | Ambil satu swafoto dan lihat diri anda dalam **77 gaya rambut lelaki**, daripada buzz cut yang kemas hingga box braids. Kemudian **putar mana-mana gaya 360°** supaya anda tahu rupanya dari setiap sudut sebelum mesin gunting mula berbunyi. | Snap one selfie and see yourself in **77 men's hairstyles**, from a clean buzz to box braids. Then **spin any look in 360°** so you know how it sits from every side before the clippers come out. |
 | hero.cta | Muat turun untuk Android | Download for Android |
 | hero.cta2 | Lihat cara guna | See how it works |
@@ -144,7 +144,7 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 | Kunci | BM | EN |
 |---|---|---|
 | dl.tag | Bila-bila masa anda sedia | Ready when you are |
-| dl.h2 | Pilih gaya / dengan yakin. | Find your / cut. |
+| dl.h2 | Pilih gaya / dengan yakin. | Pick your style / with confidence. |
 | dl.p | Muat turun GuntingLab, ambil swafoto, dan masuk ke temujanji seterusnya dengan tahu apa yang anda mahu. | Download GuntingLab, snap a selfie, and walk into your next appointment knowing exactly what you want. |
 | dl.btn | Muat turun APK untuk Android | Download APK for Android |
 | dl.note | Android mungkin meminta anda membenarkan pemasangan daripada pelayar pada kali pertama. | Android may ask you to allow installs from your browser the first time. |

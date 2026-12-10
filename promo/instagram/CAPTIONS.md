@@ -144,3 +144,18 @@ Dengan GuntingLab:
 ✂️ Cuba dulu, baru gunting. Link di bio → guntinglab.my
 
 #GuntingLab #TryBeforeYouCut #AIHaircut #GayaRambutLelaki #BarberMalaysia
+
+---
+
+## Reel: Gaya Mana Yang Sesuai? (promo/out/guntinglab-style-reel.mp4)
+Fade? Quiff? Mullet? Terlalu banyak pilihan, last-last pilih yang sama je 😅
+
+Jangan teka. Cuba dulu:
+📸 Ambil selfie
+💇 Cuba 77 gaya pada muka anda sendiri
+🔄 Lihat 360°: depan, sisi & belakang
+
+Pilih gaya dengan yakin ✂️ guntinglab.my
+💬 WhatsApp 012-919 0025
+
+#GuntingLab #GayaRambutLelaki #BarberMalaysia #MidFade #AIHaircut #ReelsMalaysia

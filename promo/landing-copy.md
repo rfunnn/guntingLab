@@ -132,7 +132,6 @@ Harga (RM0 / RM199 / RM99 / RM199) sama dalam BM & EN. Butang buka WhatsApp 012-
 | pr.t.l3 | Tiada bayaran untuk mula | No payment to start |
 | pr.t.btn | Hubungi kami | Contact us |
 | pr.f.badge | 10 kedai pertama sahaja | First 10 shops only |
-| pr.f.tag | Harga Pengasas | Founding Barber |
 | pr.per / pr.per2 | / tahun | / year |
 | pr.f.l1 | **Harga RM99 dikunci** setiap kali anda memperbaharui | **RM99 locked in** every year you renew |
 | pr.l.all / pr.l.all2 | Semua 77 gaya & paparan 360° | All 77 styles & 360° view |

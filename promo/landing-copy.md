@@ -169,6 +169,7 @@ Harga (RM0 / RM199 / RM99 / RM199) sama dalam BM & EN. Butang buka WhatsApp 012-
 | dl.tag | Bila-bila masa anda sedia | Ready when you are |
 | dl.p | Muat turun GuntingLab, ambil swafoto, dan masuk ke temujanji seterusnya dengan tahu apa yang anda mahu. | Download GuntingLab, snap a selfie, and walk into your next appointment knowing exactly what you want. |
 | dl.btn | Muat turun APK untuk Android | Download APK for Android |
+| dl.meta | Versi 1.0.1 · APK · 102 MB | Version 1.0.1 · APK · 102 MB |
 | dl.note | Android mungkin meminta anda membenarkan pemasangan daripada pelayar pada kali pertama. | Android may ask you to allow installs from your browser the first time. |
 | ct.tag | Ada soalan? Hubungi kami | Questions? Get in touch |
 

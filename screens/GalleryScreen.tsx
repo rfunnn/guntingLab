@@ -9,6 +9,7 @@ import { RouteProp } from '@react-navigation/native';
 import { colors, spacing, radius } from '../constants/theme';
 import { HAIRSTYLES, HAIRSTYLE_CATEGORIES } from '../constants/hairstyles';
 import { swapFace } from '../lib/faceSwapClient';
+import { isLicenseError } from '../lib/license';
 import AnimatedBackground from '../components/AnimatedBackground';
 import { playClick } from '../lib/sounds';
 import { useBackSound } from '../lib/useBackSound';
@@ -176,6 +177,11 @@ export default function GalleryScreen({ navigation, route }: Props) {
         ),
       );
     } catch (err: any) {
+      if (isLicenseError(err)) {
+        // App.tsx already sent the user to the activation screen.
+        cancelled.current = true;
+        return;
+      }
       if (!cancelled.current) {
         const msg: string = err.message ?? 'Failed';
         // Show first error as Alert so full Gemini error text is visible

@@ -9,12 +9,21 @@ import logging
 import os
 from pathlib import Path
 
+try:  # load backend/.env before the modules below read os.environ
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).with_name(".env"))
+except ImportError:
+    pass
+
 import cv2
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+import licensing as lic
+from admin import router as admin_router
 from face_swap import FaceSwapper
 
 logging.basicConfig(level=logging.INFO)
@@ -32,7 +41,32 @@ app.add_middleware(
 TEMPLATES_DIR = Path(os.environ.get("TEMPLATES_DIR", "./templates"))
 VALID_ANGLES = {"front", "right", "back", "left"}
 
+# Set REQUIRE_LICENSE=false only while old APKs (built before licensing) are
+# still in use; they send no token.
+REQUIRE_LICENSE = os.environ.get("REQUIRE_LICENSE", "true").lower() not in ("0", "false", "no")
+
 swapper = FaceSwapper()
+lic.init_db()
+app.include_router(admin_router)
+
+
+@app.exception_handler(lic.LicenseError)
+async def license_error_handler(_: Request, exc: lic.LicenseError):
+    # Flat JSON the app can branch on: {"code": "expired", "message": "...", "shop": {...}}
+    return JSONResponse(status_code=exc.http_status,
+                        content={"code": exc.code, "message": exc.message, "shop": exc.shop})
+
+
+def _bearer(request: Request) -> str:
+    auth = request.headers.get("authorization", "")
+    return auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+
+
+def require_license(request: Request) -> dict | None:
+    """Dependency for the face-swap endpoints: a valid, unexpired shop licence."""
+    if not REQUIRE_LICENSE and not _bearer(request):
+        return None
+    return lic.check_token(_bearer(request), count_swap=True)
 
 
 # ── Request / Response models ──────────────────────────────────────────────────
@@ -57,6 +91,12 @@ class BatchSwapRequest(BaseModel):
 class BatchSwapResponse(BaseModel):
     results: dict[str, str]   # style_id → base64 image
     errors:  dict[str, str]   # style_id → error message
+
+
+class ActivateRequest(BaseModel):
+    code: str                 # e.g. "GL-7K2P-QX9M" (any case, dashes optional)
+    device_id: str            # random id the app creates once per install
+    device_label: str = ""    # e.g. "android 34", shown in admin
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -86,6 +126,29 @@ async def health():
     return {"status": "ok"}
 
 
+# ── Licence ────────────────────────────────────────────────────────────────────
+
+@app.post("/license/activate")
+async def license_activate(body: ActivateRequest, request: Request):
+    """Exchange a shop's licence code for a device token."""
+    ip = request.client.host if request.client else "?"
+    if lic.too_many_failures(ip):
+        raise lic.LicenseError("rate_limited", "Terlalu banyak cubaan. Cuba lagi dalam 10 minit.", 429)
+    try:
+        token, shop = lic.activate(body.code, body.device_id, body.device_label)
+    except lic.LicenseError as exc:
+        if exc.code == "invalid_code":
+            lic.record_failure(ip)
+        raise
+    return {"token": token, "shop": shop}
+
+
+@app.get("/license/status")
+async def license_status(request: Request):
+    """Current licence of this device's shop (name, plan, expiry, status)."""
+    return {"shop": lic.check_token(_bearer(request))}
+
+
 @app.get("/templates")
 async def list_templates():
     """List which template images are available on disk."""
@@ -98,7 +161,8 @@ async def list_templates():
 
 
 @app.post("/swap/{style_id}", response_model=SwapResponse)
-async def swap_face(style_id: str, body: SwapRequest, angle: str = "front"):
+async def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
+                    _license: dict | None = Depends(require_license)):
     """
     Swap the user's face (from selfie) onto the pre-generated hairstyle template.
 
@@ -136,7 +200,7 @@ async def swap_face(style_id: str, body: SwapRequest, angle: str = "front"):
 
 
 @app.post("/swap-batch", response_model=BatchSwapResponse)
-async def swap_batch(body: BatchSwapRequest):
+async def swap_batch(body: BatchSwapRequest, _license: dict | None = Depends(require_license)):
     """
     Swap the user's face onto multiple style templates in one request.
     Useful for pre-loading a whole gallery in a single round-trip.

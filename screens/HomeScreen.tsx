@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, Animated, TouchableOpacity,
-  Dimensions, StatusBar, Modal, Pressable,
+  Dimensions, StatusBar, Modal, Pressable, Linking,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Speech from 'expo-speech';
@@ -12,6 +12,9 @@ import {
   VoiceGender, getVoiceGender, loadVoiceGender, setVoiceGender, speakRobot,
 } from '../lib/voice';
 import { RootStackParamList } from '../App';
+import {
+  ShopLicense, formatExpiry, getShop, onLicenseChange, renewalWarning, signOut, SUPPORT_WHATSAPP,
+} from '../lib/license';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Home'>;
@@ -19,10 +22,11 @@ type Props = {
 
 const { width, height } = Dimensions.get('window');
 
-const BARBER = process.env.EXPO_PUBLIC_BARBER_NAME ?? 'Your Barber';
+// Fallback for dev builds without a licence; the real name comes from the licence.
+const FALLBACK_BARBER = process.env.EXPO_PUBLIC_BARBER_NAME ?? 'Your Barber';
 
-const LINES = [
-  `Hi, welcome to ${BARBER}!`,
+const linesFor = (barber: string) => [
+  `Hi, welcome to ${barber}!`,
   "I'm your virtual hairstylist assistant.",
   "I'll help you find haircuts that suit you.",
   "Feel free to tap anywhere to get started.",
@@ -47,6 +51,20 @@ export default function HomeScreen({ navigation }: Props) {
   const [voice, setVoice]           = useState<VoiceGender>(getVoiceGender());
   const [prefLoaded, setPrefLoaded] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Shop licence: name for the greeting, expiry for the warning banner.
+  const [shop, setShop] = useState<ShopLicense | null>(getShop());
+  useEffect(() => onLicenseChange(setShop), []);
+  const LINES = linesFor(shop?.name || FALLBACK_BARBER);
+  const warning = renewalWarning(shop);
+
+  async function changeCode() {
+    playClick();
+    setSettingsOpen(false);
+    Speech.stop();
+    await signOut();
+    navigation.reset({ index: 0, routes: [{ name: 'Activation' }] });
+  }
 
   // Load saved voice preference before the intro speaks
   useEffect(() => {
@@ -209,6 +227,20 @@ export default function HomeScreen({ navigation }: Props) {
       >
         <Text style={styles.settingsIcon}>⚙︎</Text>
       </TouchableOpacity>
+
+      {/* Renewal warning — tapping it opens WhatsApp instead of starting */}
+      {warning && (
+        <TouchableOpacity
+          style={styles.warnBanner}
+          activeOpacity={0.85}
+          onPress={() => Linking.openURL(
+            `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Hi GuntingLab, saya nak perbaharui pakej untuk ${shop?.name ?? 'kedai saya'}.`)}`,
+          )}
+        >
+          <Text style={styles.warnText}>⚠︎ {warning}</Text>
+          <Text style={styles.warnLink}>Perbaharui melalui WhatsApp →</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Grid lines */}
       {Array.from({ length: 10 }).map((_, i) => (
@@ -382,6 +414,21 @@ export default function HomeScreen({ navigation }: Props) {
                 </TouchableOpacity>
               );
             })}
+
+            {/* Licence */}
+            <View style={styles.licBox}>
+              <Text style={styles.licLabel}>LESEN KEDAI</Text>
+              <Text style={styles.licName}>{shop?.name ?? 'Belum diaktifkan'}</Text>
+              {shop && (
+                <Text style={styles.licMeta}>
+                  {shop.plan_label} · tamat {formatExpiry(shop.expires_at)}
+                  {shop.status === 'active' ? ` (${shop.days_left} hari lagi)` : ''}
+                </Text>
+              )}
+              <TouchableOpacity onPress={changeCode} activeOpacity={0.8} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Text style={styles.licChange}>Tukar kod lesen</Text>
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
               style={styles.modalClose}
@@ -728,6 +775,37 @@ const styles = StyleSheet.create({
     width: 10, height: 10, borderRadius: 5,
     backgroundColor: '#A78BFA',
   },
+  warnBanner: {
+    position: 'absolute',
+    top: 104,
+    left: 20,
+    right: 20,
+    zIndex: 30,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,210,63,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,210,63,0.5)',
+  },
+  warnText: { color: '#FFD23F', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  warnLink: { color: 'rgba(255,230,150,0.8)', fontSize: 12, textAlign: 'center', marginTop: 2 },
+
+  licBox: {
+    marginTop: 4,
+    marginBottom: 12,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+  },
+  licLabel: { color: '#A78BFA', fontSize: 10, fontWeight: '700', letterSpacing: 2 },
+  licName: { color: '#fff', fontSize: 16, fontWeight: '700', marginTop: 4 },
+  licMeta: { color: 'rgba(200,190,230,0.6)', fontSize: 12, marginTop: 2, textAlign: 'center' },
+  licChange: { color: '#A78BFA', fontSize: 13, fontWeight: '700', marginTop: 10, textDecorationLine: 'underline' },
+
   modalClose: {
     marginTop: 8,
     paddingVertical: 14,

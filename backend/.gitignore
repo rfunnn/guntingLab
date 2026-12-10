@@ -15,3 +15,6 @@ models/
 
 # Untouched Gemini originals kept by scripts/normalize_backgrounds.py
 templates_original/
+
+# Licence database (shops, device tokens): never commit
+data/

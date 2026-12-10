@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
+import { getToken, handleLicenseFailure, LicenseError } from './license';
 
 const BACKEND_URL = (process.env.EXPO_PUBLIC_BACKEND_URL ?? '').replace(/\/$/, '');
 const IS_WEB = Platform.OS === 'web';
@@ -42,15 +43,25 @@ async function callSwap(
     );
   }
 
+  const token = getToken();
+  if (!token) {
+    throw new LicenseError('invalid_token', 'Sila aktifkan aplikasi dengan kod lesen.');
+  }
+
   const base64 = await readBase64(selfieUri);
 
   const response = await fetch(`${BACKEND_URL}/swap/${styleId}?angle=${angle}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ image: base64, mime_type: 'image/jpeg' }),
   });
 
   if (!response.ok) {
+    // 401/403: licence invalid, expired or suspended. The app navigates to the
+    // activation screen; callers should not show their own error for this.
+    const licenseErr = await handleLicenseFailure(response);
+    if (licenseErr) throw licenseErr;
+
     const err = await response.text();
     throw new Error(`Face swap failed (${response.status}): ${err.slice(0, 400)}`);
   }

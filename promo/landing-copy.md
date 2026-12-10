@@ -130,14 +130,14 @@ Harga (RM0 / RM199 / RM99 / RM199) sama dalam BM & EN. Butang buka WhatsApp 012-
 | pr.t.l1 | Cuba pada pelanggan sebenar di kedai anda | Try it on real customers in your shop |
 | pr.t.l2 | Semua 77 gaya & paparan 360° | All 77 styles & 360° view |
 | pr.t.l3 | Tiada bayaran untuk mula | No payment to start |
-| pr.t.btn | Mula cuba percuma | Start free trial |
+| pr.t.btn | Hubungi kami | Contact us |
 | pr.f.badge | 10 kedai pertama sahaja | First 10 shops only |
 | pr.f.tag | Harga Pengasas | Founding Barber |
 | pr.per / pr.per2 | / tahun | / year |
 | pr.f.l1 | **Harga RM99 dikunci** setiap kali anda memperbaharui | **RM99 locked in** every year you renew |
 | pr.l.all / pr.l.all2 | Semua 77 gaya & paparan 360° | All 77 styles & 360° view |
 | pr.l.shop / pr.l.shop2 | Pembantu sambut pelanggan dengan nama kedai anda | Assistant greets clients by your shop name |
-| pr.f.btn | Dapatkan harga pengasas | Claim founding price |
+| pr.f.btn | Hubungi kami | Contact us |
 | pr.s.tag | Standard | Standard |
 | pr.s.l1 | Atau **RM25 / bulan**, tanpa komitmen setahun | Or **RM25 / month**, no yearly commitment |
 | pr.s.btn | Hubungi kami | Contact us |

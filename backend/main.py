@@ -5,6 +5,7 @@ Run:  uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 Docs: http://localhost:8000/docs
 """
 import base64
+import ipaddress
 import logging
 import os
 from pathlib import Path
@@ -55,6 +56,27 @@ async def license_error_handler(_: Request, exc: lic.LicenseError):
     # Flat JSON the app can branch on: {"code": "expired", "message": "...", "shop": {...}}
     return JSONResponse(status_code=exc.http_status,
                         content={"code": exc.code, "message": exc.message, "shop": exc.shop})
+
+
+def _client_ip(request: Request) -> str:
+    """Real visitor IP. Behind Cloudflare + nginx every request comes from the
+    proxy, so trust the forwarding headers only when the peer is a local/private
+    proxy (never when a client connects directly)."""
+    peer = request.client.host if request.client else ""
+    if ipaddress_is_private(peer):
+        for h in ("cf-connecting-ip", "x-real-ip", "x-forwarded-for"):
+            v = request.headers.get(h, "").split(",")[0].strip()
+            if v:
+                return v
+    return peer or "?"
+
+
+def ipaddress_is_private(ip: str) -> bool:
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return a.is_private or a.is_loopback
 
 
 def _bearer(request: Request) -> str:
@@ -131,7 +153,7 @@ async def health():
 @app.post("/license/activate")
 async def license_activate(body: ActivateRequest, request: Request):
     """Exchange a shop's licence code for a device token."""
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     if lic.too_many_failures(ip):
         raise lic.LicenseError("rate_limited", "Terlalu banyak cubaan. Cuba lagi dalam 10 minit.", 429)
     try:

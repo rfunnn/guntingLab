@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe"
 DIR="$(cygpath -m "$PWD")"
-for n in $(seq 1 10); do
+for n in $(seq "${1:-1}" "${2:-20}"); do
   f=$(printf "out/%02d.png" "$n")
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
     --window-size=1080,1350 --virtual-time-budget=6000 \

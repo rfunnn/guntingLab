@@ -171,6 +171,81 @@ h1 .v{color:var(--lilac)}
 .chips{display:flex;gap:16px;justify-content:center;margin:18px 0 30px}
 .chip{font-size:24px;font-weight:600;padding:14px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .chip b{color:var(--lilac)}
+
+/* ---------- 11 / 17 / 18 icon cards reuse .face ---------- */
+.face .ico{font-size:40px;line-height:1;margin-bottom:12px}
+
+/* ---------- 12 clipper numbers ---------- */
+.clips{margin-top:46px;display:flex;flex-direction:column;gap:20px}
+.clip{display:grid;grid-template-columns:120px 1fr 210px;align-items:center;gap:26px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 28px}
+.clip .k{font-family:var(--display);font-weight:900;font-size:68px;line-height:.9;color:transparent;-webkit-text-stroke:2.5px var(--lilac)}
+.clip .bar2{height:26px;background:var(--card2);border-radius:999px;position:relative;overflow:hidden}
+.clip .bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--lilac));box-shadow:0 0 24px -4px var(--violet)}
+.clip .mm{text-align:right}
+.clip .mm b{display:block;font-family:var(--display);font-weight:900;font-size:46px;line-height:.95}
+.clip .mm span{font-family:var(--mono);font-size:17px;color:var(--dim);letter-spacing:.06em}
+
+/* ---------- 14 timeline ---------- */
+.tl{margin-top:48px;position:relative;display:flex;flex-direction:column;gap:30px;padding-left:76px}
+.tl::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--violet),var(--lilac))}
+.st{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 30px}
+.st::before{content:"";position:absolute;left:-63px;top:28px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--lilac);box-shadow:0 0 18px var(--violet)}
+.st.hot{border-color:rgba(167,139,250,.6);background:linear-gradient(90deg,rgba(124,58,237,.22),var(--card))}
+.st.hot::before{background:var(--lilac)}
+.st h4{display:flex;align-items:baseline;gap:20px;font-size:32px;font-weight:600}
+.st h4 span{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.1em;color:var(--lilac);min-width:110px}
+.st p{font-size:24px;color:var(--muted);margin-top:6px;padding-left:130px}
+
+/* ---------- 15 quiz ---------- */
+.quiz{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.q{position:relative;border-radius:24px;overflow:hidden;height:330px;background:#999}
+.q .ph{object-position:50% 22%}
+.q b{position:absolute;left:18px;top:18px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:40px;background:var(--violet);box-shadow:0 0 0 5px rgba(124,58,237,.3)}
+.q i{position:absolute;right:18px;bottom:14px;font-style:normal;font-family:var(--display);font-weight:900;font-size:84px;line-height:1;color:rgba(245,245,255,.9);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+.opts span{font-size:24px;font-weight:600;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+
+/* ---------- 16 personas ---------- */
+.pers{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.per{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 28px;display:flex;gap:22px;align-items:flex-start;height:228px}
+.per .e{flex:none;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:42px;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.3)}
+.per h3{font-family:var(--display);font-weight:900;font-size:44px;line-height:.95;text-transform:uppercase}
+.per p{font-size:23px;line-height:1.35;color:var(--muted);margin-top:10px}
+
+/* ---------- 18 thin hair ---------- */
+.trio{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.trio .g{height:270px}
+.dodont{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dd{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 28px}
+.dd h4{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.14em;margin-bottom:14px}
+.dd.y h4{color:var(--green)}.dd.n h4{color:var(--red)}
+.dd li{list-style:none;font-size:24px;line-height:1.35;color:var(--muted);padding:7px 0 7px 34px;position:relative}
+.dd li::before{position:absolute;left:0;top:7px;font-weight:700}
+.dd.y li::before{content:"✓";color:var(--green)}.dd.n li::before{content:"✕";color:var(--red)}
+.dd li b{color:var(--ink);font-weight:600}
+
+/* ---------- 20 offer ---------- */
+.offer{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;margin-top:20px}
+.pcard{position:relative;background:radial-gradient(420px 260px at 50% 0,rgba(124,58,237,.32),transparent 70%),linear-gradient(180deg,var(--card2),var(--bg2));border:2px solid rgba(167,139,250,.6);border-radius:34px;padding:52px 40px 38px;box-shadow:0 40px 100px -30px var(--glow)}
+.pcard .badge{position:absolute;top:-22px;left:40px;background:#FFD23F;color:#0A0A0F;font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:.1em;text-transform:uppercase;padding:9px 20px;border-radius:999px}
+.pcard .pl{font-family:var(--mono);font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--lilac)}
+.pcard .amt{display:flex;align-items:baseline;gap:16px;margin:10px 0 22px;white-space:nowrap}
+.pcard .amt s{font-family:var(--display);font-weight:800;font-size:44px;color:var(--dim)}
+.pcard .amt b{font-family:var(--display);font-weight:900;font-size:150px;line-height:.85}
+.pcard .amt span{font-size:26px;color:var(--muted)}
+.pcard ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.pcard li{font-size:25px;color:var(--muted);display:flex;gap:14px}
+.pcard li::before{content:"✓";color:var(--lilac);font-weight:700}
+.pcard li b{color:var(--ink);font-weight:600}
+.trial{margin-top:24px;padding:16px 20px;border-radius:18px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4);font-size:24px;color:var(--ink);text-align:center}
+.trial b{color:var(--green)}
+.offer .phone{width:300px;height:580px;transform:rotate(4deg);justify-self:center}
+.faces.slim .face .img{width:176px}
+.faces.slim .face .txt{padding:24px 22px;min-width:0}
+.faces.slim .face h3{font-size:46px}
+.faces.slim .face p{font-size:21px}
+.faces.slim .face .try{font-size:16px}
+.p12 .clips{gap:14px;margin-top:40px}.p12 .clip{padding:14px 28px}.p12 .note{margin-top:20px}
 </style>
 </head>
 <body>
@@ -337,6 +412,160 @@ h1 .v{color:var(--lilac)}
   </div>
   <div class="chips"><div class="chip"><b>77</b> gaya</div><div class="chip">Pandangan <b>360°</b></div><div class="chip">Tunjuk terus pada <b>barber</b></div></div>
   <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Cuba di <b>guntinglab.my</b></div></div>
+</section>
+
+<!-- 11 · JENIS RAMBUT -->
+<section class="poster" data-n="11">
+  <div class="top"><div class="tag">Panduan Gaya</div></div>
+  <h1>Rambut kau<br><span class="o">jenis apa?</span></h1>
+  <p class="sub">Jenis rambut tentukan gaya yang <b>senang dijaga</b> setiap hari.</p>
+  <div class="faces slim">
+    <div class="face"><div class="img"><img class="ph" src="img/slick_back.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico"><svg viewBox="0 0 44 52"><path d="M8 6v40M17 6v40M26 6v40M35 6v40" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg></div><h3>Lurus<small>STRAIGHT</small></h3><p>Mudah kemas, tapi cepat leper.</p><div class="try">Cuba → Side Part</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/curtains.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico"><svg viewBox="0 0 44 52"><path d="M4 26c5-8 9-8 14 0s9 8 14 0 7-6 8-4" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg></div><h3>Beralun<small>WAVY</small></h3><p>Biar panjang sikit di atas.</p><div class="try">Cuba → Curtains</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/curly.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico"><svg viewBox="0 0 44 52"><path d="M22 26c0-4 6-4 6 0s-10 6-10 0 14-8 14 0-18 10-18 0 22-12 22 0" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg></div><h3>Kerinting<small>CURLY</small></h3><p>Tepi pendek, biar curl atas bernafas.</p><div class="try">Cuba → Curly + Fade</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/two_block.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico"><svg viewBox="0 0 44 52"><path d="M6 6v40M12 6v40M18 6v40M24 6v40M30 6v40M36 6v40" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg></div><h3>Tebal<small>THICK</small></h3><p>Kurangkan pukal di bahagian tepi.</p><div class="try">Cuba → Two Block</div></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">📌 <b>Simpan</b> untuk rujukan</div></div>
+</section>
+
+<!-- 12 · NOMBOR CLIPPER -->
+<section class="poster p12" data-n="12">
+  <div class="top"><div class="tag">Kamus Barber</div></div>
+  <h1>Nombor 1, 2, 3?<br><span class="o">Ini maksudnya.</span></h1>
+  <div class="clips">
+    <div class="clip"><div class="k">#0</div><div class="bar2"><i style="width:4%"></i></div><div class="mm"><b>~1 mm</b><span>HAMPIR BOTAK</span></div></div>
+    <div class="clip"><div class="k">#1</div><div class="bar2"><i style="width:12%"></i></div><div class="mm"><b>3 mm</b><span>1/8 INCI</span></div></div>
+    <div class="clip"><div class="k">#2</div><div class="bar2"><i style="width:24%"></i></div><div class="mm"><b>6 mm</b><span>1/4 INCI</span></div></div>
+    <div class="clip"><div class="k">#3</div><div class="bar2"><i style="width:40%"></i></div><div class="mm"><b>10 mm</b><span>3/8 INCI</span></div></div>
+    <div class="clip"><div class="k">#4</div><div class="bar2"><i style="width:52%"></i></div><div class="mm"><b>13 mm</b><span>1/2 INCI</span></div></div>
+    <div class="clip"><div class="k">#8</div><div class="bar2"><i style="width:100%"></i></div><div class="mm"><b>25 mm</b><span>1 INCI</span></div></div>
+  </div>
+  <div class="note">💡 <span>Saiz boleh beza ikut jenama clipper. Sebut <b>nombor + tunjuk gambar</b>.</span></div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Kau biasa <b>nombor berapa?</b></div></div>
+</section>
+
+<!-- 13 · RUTIN PAGI -->
+<section class="poster" data-n="13">
+  <div class="top"><div class="tag">Tips Harian</div></div>
+  <h1>Rutin gaya<br><span class="o">5 minit pagi.</span></h1>
+  <div class="list5">
+    <div class="li"><div class="n">01</div><div><h4>Basahkan rambut sikit</h4><p>Rambut "tidur" susah dibentuk bila kering.</p></div></div>
+    <div class="li"><div class="n">02</div><div><h4>Tekan dengan tuala, jangan gosok</h4><p>Gosok kuat buat rambut kembang &amp; kusut.</p></div></div>
+    <div class="li"><div class="n">03</div><div><h4>Blow dry ikut arah gaya</h4><p>Haba sederhana. Inilah rahsia volume.</p></div></div>
+    <div class="li"><div class="n">04</div><div><h4>Produk sebesar kacang pea</h4><p>Ratakan di tapak tangan dulu, sapu belakang ke depan.</p></div></div>
+    <div class="li"><div class="n">05</div><div><h4>Bentuk guna jari, kemas guna sikat</h4><p>Jari untuk tekstur, sikat untuk garisan.</p></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">📌 <b>Simpan</b>, cuba esok pagi</div></div>
+</section>
+
+<!-- 14 · SEBELUM MAJLIS -->
+<section class="poster" data-n="14">
+  <div class="top"><div class="tag">Tips Majlis</div></div>
+  <h1>Ada majlis?<br><span class="o">Potong bila?</span></h1>
+  <p class="sub">Jangan potong <b>pada hari majlis</b>. Rambut perlu 2–3 hari untuk nampak semula jadi.</p>
+  <div class="tl">
+    <div class="st"><h4><span>H-7</span>Tempah slot barber</h4><p>Musim kahwin &amp; raya, slot cepat penuh.</p></div>
+    <div class="st hot"><h4><span>H-3</span>Potong rambut</h4><p>Garisan fade sempat "lembut", tak nampak baru sangat.</p></div>
+    <div class="st"><h4><span>H-1</span>Basuh &amp; cuba gaya</h4><p>Uji produk &amp; cara sikat. Jangan eksperimen pagi esok.</p></div>
+    <div class="st"><h4><span>HARI H</span>Produk sikit je</h4><p>Bawa sikat kecil. Siap untuk gambar ✨</p></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Tag</b> kawan yang nak kahwin 💍</div></div>
+</section>
+
+<!-- 15 · TEKA GAYA -->
+<section class="poster" data-n="15">
+  <div class="top"><div class="tag">Kuiz Barber</div></div>
+  <h1>Teka nama<br><span class="o">gaya ini.</span></h1>
+  <div class="quiz">
+    <div class="q"><img class="ph" src="img/edgar_cut.jpg"><b>A</b><i>?</i></div>
+    <div class="q"><img class="ph" src="img/burst_fade.webp"><b>B</b><i>?</i></div>
+    <div class="q"><img class="ph" src="img/two_block.jpg"><b>C</b><i>?</i></div>
+    <div class="q"><img class="ph" src="img/high_and_tight.jpg"><b>D</b><i>?</i></div>
+  </div>
+  <div class="opts"><span>Two Block</span><span>High &amp; Tight</span><span>Edgar Cut</span><span>Burst Fade</span></div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Jawab di <b>komen</b>: A=?, B=? 👇</div></div>
+</section>
+
+<!-- 16 · JENIS PELANGGAN -->
+<section class="poster" data-n="16">
+  <div class="top"><div class="tag">Budaya Barber</div></div>
+  <h1>Kau pelanggan<br><span class="o">jenis mana?</span></h1>
+  <div class="pers">
+    <div class="per"><div class="e">🤐</div><div><h3>Si Diam</h3><p>Potong apa pun, angguk je. Balik rumah baru menyesal.</p></div></div>
+    <div class="per"><div class="e">🤷</div><div><h3>Si "Ikut Abang"</h3><p>Bagi kuasa penuh. Lepas siap: "Eh, pendek sangat la."</p></div></div>
+    <div class="per"><div class="e">📱</div><div><h3>Si Gambar 2015</h3><p>Tunjuk gambar artis zaman sekolah. Gaya dah lain, muka pun lain.</p></div></div>
+    <div class="per"><div class="e">😴</div><div><h3>Si Tertidur</h3><p>Kepala jatuh setiap 2 minit. Barber sabar je.</p></div></div>
+    <div class="per"><div class="e">📏</div><div><h3>Si Detail</h3><p>"Atas 2.5 cm, tepi 6 mm, jangan lebih." Barber suka!</p></div></div>
+    <div class="per"><div class="e">🤳</div><div><h3>Si Content</h3><p>Selfie setiap 5 minit untuk story. Hasil akhir: 47 gambar.</p></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Tag</b> kawan yang macam ni 😂</div></div>
+</section>
+
+<!-- 17 · GAYA HIDUP -->
+<section class="poster" data-n="17">
+  <div class="top"><div class="tag">Inspirasi Gaya</div></div>
+  <h1>Gaya ikut<br><span class="o">gaya hidup.</span></h1>
+  <p class="sub">Gaya terbaik ialah yang <b>sesuai dengan rutin</b> kau.</p>
+  <div class="faces slim">
+    <div class="face"><div class="img"><img class="ph" src="img/side_part.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico">💼</div><h3>Pejabat<small>OFFICE</small></h3><p>Kemas untuk meeting, senang sikat.</p><div class="try">Cuba → Side Part</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/buzz_cut.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico">⚽</div><h3>Sukan<small>ACTIVE</small></h3><p>Berpeluh pun tak serabut.</p><div class="try">Cuba → Buzz Cut</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/wolf_cut.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico">🎨</div><h3>Kreatif<small>CREATIVE</small></h3><p>Tunjuk personaliti, lain dari lain.</p><div class="try">Cuba → Wolf Cut</div></div></div>
+    <div class="face"><div class="img"><img class="ph" src="img/textured_crop.jpg" style="object-position:50% 25%"></div><div class="txt">
+      <div class="ico">😴</div><h3>Malas Sikat<small>LOW EFFORT</small></h3><p>Bangun tidur, terus jalan.</p><div class="try">Cuba → Textured Crop</div></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">Kau yang <b>mana satu?</b></div></div>
+</section>
+
+<!-- 18 · RAMBUT NIPIS -->
+<section class="poster" data-n="18">
+  <div class="top"><div class="tag">Tips Rambut</div></div>
+  <h1>Rambut nipis?<br><span class="o">Ini yang bantu.</span></h1>
+  <div class="trio">
+    <div class="g"><img class="ph" src="img/textured_crop.jpg"><span>Textured Crop</span></div>
+    <div class="g"><img class="ph" src="img/french_crop.jpg"><span>French Crop</span></div>
+    <div class="g"><img class="ph" src="img/buzz_cut.jpg"><span>Buzz Cut</span></div>
+  </div>
+  <div class="dodont">
+    <div class="dd y"><h4>BUAT</h4><ul><li><b>Tepi pendek</b>, atas bertekstur</li><li>Clay atau paste <b>matte</b></li><li>Blow dry ke atas untuk <b>volume</b></li></ul></div>
+    <div class="dd n"><h4>ELAK</h4><ul><li>Pomade <b>berkilat</b>: kulit kepala nampak</li><li>Rambut panjang yang <b>leper</b></li><li>Produk <b>terlalu banyak</b></li></ul></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Share</b> dengan yang perlu 😉</div></div>
+</section>
+
+<!-- 19 · BARBER: PELANGGAN TETAP -->
+<section class="poster" data-n="19">
+  <div class="top"><div class="tag">Untuk Barber</div></div>
+  <h1>4 cara dapat<br><span class="o">pelanggan tetap.</span></h1>
+  <div class="list5">
+    <div class="li"><div class="n">01</div><div><h4>Ingat nama &amp; gaya pelanggan</h4><p>Simpan nota atau gambar. Pelanggan rasa dihargai.</p></div></div>
+    <div class="li"><div class="n">02</div><div><h4>Post hasil kerja setiap minggu</h4><p>Minta izin, tag pelanggan. Portfolio = iklan percuma.</p></div></div>
+    <div class="li"><div class="n">03</div><div><h4>Mudahkan tempahan</h4><p>WhatsApp Business atau sistem booking. Kurang tunggu.</p></div></div>
+    <div class="li"><div class="n">04</div><div><h4>Konsultasi sebelum potong</h4><p>Tunjuk gaya <b style="color:var(--ink)">pada muka pelanggan</b> dulu. Kurang salah faham.</p></div></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta"><b>Share</b> dengan barber kau</div></div>
+</section>
+
+<!-- 20 · TAWARAN HARGA PENGASAS -->
+<section class="poster" data-n="20">
+  <div class="top"><div class="tag">Untuk Pemilik Barbershop</div></div>
+  <h1>Naik taraf<br><span class="o">barbershop anda.</span></h1>
+  <div class="offer">
+    <div class="pcard"><div class="badge">10 kedai pertama</div>
+      <div class="pl">Harga Pengasas</div>
+      <div class="amt"><s>RM199</s><b>RM99</b><span>/tahun</span></div>
+      <ul><li><span><b>77 gaya</b> pada muka pelanggan</span></li><li><span>Pandangan <b>360°</b></span></li><li><span>Pembantu sebut <b>nama kedai</b> anda</span></li><li><span>Harga <b>dikunci</b> setiap tahun</span></li></ul>
+      <div class="trial">Cuba <b>percuma 14 hari</b> dulu</div>
+    </div>
+    <div class="phone"><img src="img/gallery.jpg"></div>
+  </div>
+  <div class="foot"><div class="brand"><div class="pole"></div>Gunting<b>Lab</b></div><div class="cta">WhatsApp <b>012-919 0025</b></div></div>
 </section>
 
 </div>

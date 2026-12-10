@@ -19,7 +19,6 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 | nav.watch | Video | Videos |
 | nav.styles | Gaya | Styles |
 | nav.features | Ciri-ciri | Features |
-| nav.barbers | Untuk kedai gunting | For barbers |
 | nav.pricing | Harga | Pricing |
 | nav.faq | Soalan lazim | FAQ |
 | nav.cta | Muat turun | Get the app |

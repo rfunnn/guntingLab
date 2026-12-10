@@ -20,6 +20,7 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 | nav.styles | Gaya | Styles |
 | nav.features | Ciri-ciri | Features |
 | nav.barbers | Untuk kedai gunting | For barbers |
+| nav.pricing | Harga | Pricing |
 | nav.faq | Soalan lazim | FAQ |
 | nav.cta | Muat turun | Get the app |
 
@@ -118,6 +119,29 @@ Tulis pembetulan dalam lajur BM/EN, atau balas dengan kunci + ayat baru.
 | bb.l2 | **Konsultasi lebih pantas** — Setuju tentang potongan berdasarkan gambar pelanggan sendiri, bukan tekaan. | **Faster consultations** — Agree on the cut from a picture of the client, not a guess. |
 | bb.l3 | **Cadangkan gaya baharu dengan yakin** — Biar pelanggan mencuba gaya yang lebih berani dengan selamat sebelum membuat keputusan. | **Upsell with confidence** — Let clients try a bolder style safely before committing. |
 | bb.bubble | PEMBANTU · BERCAKAP | ASSISTANT · SPEAKING |
+
+## Pricing
+
+Harga (RM0 / RM199 / RM99 / RM199) sama dalam BM & EN. Butang buka WhatsApp 012-919 0025 dengan mesej BM siap ditulis.
+
+| Kunci | BM | EN |
+|---|---|---|
+| pr.t.tag | Cuba percuma | Free trial |
+| pr.t.per | / 14 hari | / 14 days |
+| pr.t.l1 | Cuba pada pelanggan sebenar di kedai anda | Try it on real customers in your shop |
+| pr.t.l2 | Semua 77 gaya & paparan 360° | All 77 styles & 360° view |
+| pr.t.l3 | Tiada bayaran untuk mula | No payment to start |
+| pr.t.btn | Mula cuba percuma | Start free trial |
+| pr.f.badge | 10 kedai pertama sahaja | First 10 shops only |
+| pr.f.tag | Harga Pengasas | Founding Barber |
+| pr.per / pr.per2 | / tahun | / year |
+| pr.f.l1 | **Harga RM99 dikunci** setiap kali anda memperbaharui | **RM99 locked in** every year you renew |
+| pr.l.all / pr.l.all2 | Semua 77 gaya & paparan 360° | All 77 styles & 360° view |
+| pr.l.shop / pr.l.shop2 | Pembantu sambut pelanggan dengan nama kedai anda | Assistant greets clients by your shop name |
+| pr.f.btn | Dapatkan harga pengasas | Claim founding price |
+| pr.s.tag | Standard | Standard |
+| pr.s.l1 | Atau **RM25 / bulan**, tanpa komitmen setahun | Or **RM25 / month**, no yearly commitment |
+| pr.s.btn | Hubungi kami | Contact us |
 
 ## Privacy + Faq
 

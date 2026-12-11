@@ -1,4 +1,5 @@
 import logging
+import threading
 from typing import Optional
 
 import cv2
@@ -8,15 +9,28 @@ logger = logging.getLogger(__name__)
 
 
 class FaceSwapper:
-    """Lazy-loaded InsightFace wrapper. Models download on first use (~500 MB)."""
+    """Lazy-loaded InsightFace wrapper. Models download on first use (~500 MB).
+
+    Inference (``swap``) is safe to call from multiple threads — ONNXRuntime
+    sessions are thread-safe for ``run`` — so the endpoints can run concurrently
+    in FastAPI's threadpool. Only the one-time model load is serialised, so two
+    simultaneous first requests cannot both trigger the download.
+    """
 
     def __init__(self) -> None:
         self._analyser = None
         self._swapper = None
+        self._load_lock = threading.Lock()
 
     def _load(self) -> None:
         if self._analyser is not None:
             return
+        with self._load_lock:
+            if self._analyser is not None:  # another thread loaded while we waited
+                return
+            self._load_locked()
+
+    def _load_locked(self) -> None:
         try:
             import insightface
             from insightface.app import FaceAnalysis

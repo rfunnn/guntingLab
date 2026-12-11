@@ -8,6 +8,7 @@ import base64
 import ipaddress
 import logging
 import os
+from functools import lru_cache
 from pathlib import Path
 
 try:  # load backend/.env before the modules below read os.environ
@@ -21,7 +22,7 @@ import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import licensing as lic
 from admin import router as admin_router
@@ -41,6 +42,11 @@ app.add_middleware(
 
 TEMPLATES_DIR = Path(os.environ.get("TEMPLATES_DIR", "./templates"))
 VALID_ANGLES = {"front", "right", "back", "left"}
+
+# Request caps so a single client cannot exhaust memory. A selfie is normally
+# well under 2 MB; the default ~12M base64 chars allow ~9 MB of decoded image.
+MAX_IMAGE_B64 = int(os.environ.get("MAX_IMAGE_B64", 12_000_000))
+MAX_BATCH_STYLES = int(os.environ.get("MAX_BATCH_STYLES", 100))
 
 # Set REQUIRE_LICENSE=false only while old APKs (built before licensing) are
 # still in use; they send no token.
@@ -94,7 +100,7 @@ def require_license(request: Request) -> dict | None:
 # ── Request / Response models ──────────────────────────────────────────────────
 
 class SwapRequest(BaseModel):
-    image: str            # base64-encoded JPEG of the user's selfie
+    image: str = Field(max_length=MAX_IMAGE_B64)   # base64-encoded JPEG selfie
     mime_type: str = "image/jpeg"
 
 
@@ -105,8 +111,8 @@ class SwapResponse(BaseModel):
 
 
 class BatchSwapRequest(BaseModel):
-    image: str            # base64-encoded JPEG selfie
-    style_ids: list[str]  # e.g. ["buzz_cut", "pompadour", ...]
+    image: str = Field(max_length=MAX_IMAGE_B64)            # base64-encoded JPEG selfie
+    style_ids: list[str] = Field(max_length=MAX_BATCH_STYLES)  # e.g. ["buzz_cut", ...]
     angle: str = "front"
 
 
@@ -139,6 +145,14 @@ def _encode(img: np.ndarray) -> str:
 
 def _template_path(style_id: str, angle: str) -> Path:
     return TEMPLATES_DIR / angle / f"{style_id}.jpg"
+
+
+@lru_cache(maxsize=512)
+def _load_template(path: str) -> np.ndarray | None:
+    """Decode a template JPEG once and keep it in memory. There are only ~308
+    small templates, so caching them removes a disk read + JPEG decode from
+    every swap request. Returns None if the file is missing or unreadable."""
+    return cv2.imread(path)
 
 
 # ── Endpoints ──────────────────────────────────────────────────────────────────
@@ -182,9 +196,12 @@ async def list_templates():
     return {"angles": result, "total": total}
 
 
+# Sync `def` so FastAPI runs the CPU-bound face swap in its threadpool instead
+# of blocking the event loop — this is what lets the gallery's 6 parallel
+# requests actually overlap.
 @app.post("/swap/{style_id}", response_model=SwapResponse)
-async def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
-                    _license: dict | None = Depends(require_license)):
+def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
+              _license: dict | None = Depends(require_license)):
     """
     Swap the user's face (from selfie) onto the pre-generated hairstyle template.
 
@@ -195,7 +212,8 @@ async def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
         raise HTTPException(status_code=400, detail=f"angle must be one of {VALID_ANGLES}")
 
     tpl = _template_path(style_id, angle)
-    if not tpl.exists():
+    template = _load_template(str(tpl))
+    if template is None:
         raise HTTPException(
             status_code=404,
             detail=(
@@ -209,7 +227,6 @@ async def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid selfie image: {exc}")
 
-    template = cv2.imread(str(tpl))
     result = swapper.swap(selfie, template)
 
     if result is None:
@@ -222,7 +239,7 @@ async def swap_face(style_id: str, body: SwapRequest, angle: str = "front",
 
 
 @app.post("/swap-batch", response_model=BatchSwapResponse)
-async def swap_batch(body: BatchSwapRequest, _license: dict | None = Depends(require_license)):
+def swap_batch(body: BatchSwapRequest, _license: dict | None = Depends(require_license)):
     """
     Swap the user's face onto multiple style templates in one request.
     Useful for pre-loading a whole gallery in a single round-trip.
@@ -240,11 +257,11 @@ async def swap_batch(body: BatchSwapRequest, _license: dict | None = Depends(req
 
     for style_id in body.style_ids:
         tpl = _template_path(style_id, body.angle)
-        if not tpl.exists():
+        template = _load_template(str(tpl))
+        if template is None:
             errors[style_id] = f"Template not found ({style_id}/{body.angle})"
             continue
         try:
-            template = cv2.imread(str(tpl))
             swapped = swapper.swap(selfie, template)
             if swapped is None:
                 errors[style_id] = "No face detected in selfie"

@@ -306,3 +306,26 @@ Pilih gaya dengan yakin ✂️ guntinglab.my
 💬 WhatsApp 012-919 0025
 
 #GuntingLab #GayaRambutLelaki #BarberMalaysia #MidFade #AIHaircut #ReelsMalaysia
+
+---
+
+## Reel: Untuk Pengusaha Barber (promo/out/guntinglab-barber-reel.mp4)
+Anda pengusaha barber? Ini cara jadikan kedai anda lain daripada yang lain 💈
+
+Pelanggan selalu cakap "potong biasa je"? Sebab mereka takut cuba gaya baru.
+Dengan GuntingLab, pelanggan nampak hasil pada muka sendiri SEBELUM digunting ✂️
+
+📸 Ambil selfie pelanggan di kerusi
+💇 Pilih antara 77 gaya rambut lelaki
+🔄 Tunjuk 360°: depan, sisi & belakang
+📈 Pelanggan yakin naik ke Fade, Fade + Design, servis lebih tinggi
+
+Bukan sekadar kedai gunting. Barbershop moden bermula di sini.
+
+🎁 Cuba PERCUMA 14 hari
+🔥 RM99/tahun untuk 10 kedai pertama sahaja (biasa RM199)
+
+💬 WhatsApp 012-919 0025 untuk kod percubaan
+🌐 guntinglab.my
+
+#BarberMalaysia #BisnesBarber #BarbershopModen #GuntingLab #BarberLife #KedaiGunting #AIHaircut #ReelsMalaysia

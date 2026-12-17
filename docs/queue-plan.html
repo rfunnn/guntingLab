@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuntingLab — Queue (Giliran) Feature Plan</title>
+<style>
+:root{
+  --bg:#0A0A0F; --bg2:#101018; --card:#14141C; --card2:#1C1C28; --line:#2A2A3C;
+  --ink:#F5F5FF; --muted:#9494B0; --dim:#6B6B88;
+  --violet:#7C3AED; --lilac:#A78BFA; --green:#10B981; --amber:#F59E0B; --red:#FF4D6D;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+main{max-width:1040px;margin:0 auto;padding:56px 24px 96px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h1 b{color:var(--lilac)}
+h2{font-size:26px;margin:64px 0 8px;letter-spacing:-.01em;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:13px;color:var(--lilac);font-weight:500}
+h3{font-size:17px;margin:26px 0 8px}
+p,li{color:var(--muted)}
+p strong,li strong,td strong{color:var(--ink)}
+p+p{margin-top:10px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+code{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac);margin-bottom:14px}
+.lede{font-size:18px;max-width:720px;margin-top:18px}
+.meta{margin-top:18px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:16px}
+.card.hl{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet) inset,0 10px 40px rgba(124,58,237,.15)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
+.grid .card{margin-top:0}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-right:6px}
+.tag.go{color:var(--green);border-color:rgba(16,185,129,.4)}
+.tag.warn{color:var(--amber);border-color:rgba(245,158,11,.4)}
+.tag.no{color:var(--red);border-color:rgba(255,77,109,.4)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500}
+td{color:var(--muted)}
+.tldr{display:grid;gap:10px;margin-top:14px}
+.tldr div{display:flex;gap:14px;align-items:flex-start}
+.tldr i{font-style:normal;font-family:var(--mono);color:var(--lilac);font-size:13px;min-width:22px;padding-top:2px}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.step::before{counter-increment:s;content:counter(s);font-family:var(--mono);font-size:12px;color:var(--lilac)}
+.step b{display:block;margin:4px 0;font-size:15px}
+.step span{font-size:13.5px;color:var(--muted);line-height:1.45;display:block}
+.step .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+
+/* mockups */
+.mocks{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px;align-items:flex-start}
+.mock{flex:0 0 auto}
+.mock .cap{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:10px;text-align:center}
+.phone{width:260px;border:2px solid var(--line);border-radius:30px;background:#0d0d14;padding:22px 16px;min-height:500px;display:flex;flex-direction:column;gap:12px}
+.phone .shop{font-size:12px;color:var(--muted);text-align:center}
+.phone .shop b{color:var(--ink);display:block;font-size:15px}
+.big{font-size:64px;font-weight:800;line-height:1;text-align:center;letter-spacing:-.02em}
+.small{font-size:12px;color:var(--muted);text-align:center}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.pill b{color:var(--ink)}
+.btnm{border-radius:14px;padding:14px;text-align:center;font-weight:700;font-size:15px;background:var(--violet);color:#fff}
+.btnm.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:13px;padding:10px}
+.btnm.green{background:var(--green);font-size:18px;padding:20px}
+.alert{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.5);color:var(--green);border-radius:12px;padding:10px;font-size:13px;text-align:center}
+.input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px;color:var(--dim)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.chair{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chair .h{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-family:var(--mono)}
+.chair .c{font-size:20px;font-weight:800;margin:4px 0 10px}
+.q{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tv{width:420px;aspect-ratio:16/9;border:2px solid var(--line);border-radius:12px;background:#08080c;padding:18px;display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.tv .l{display:flex;flex-direction:column;gap:8px}
+.tv .now{background:var(--card2);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.tv .now b{font-size:30px;font-weight:800;color:var(--lilac)}
+.tv .now span{font-size:11px;color:var(--muted)}
+.tv .r{border-left:1px solid var(--line);padding-left:14px;font-size:12px;color:var(--muted)}
+.tv .r b{display:block;font-size:16px;color:var(--ink);margin:2px 0}
+.tv .qr{width:58px;height:58px;background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/12px 12px;border:4px solid #fff;border-radius:4px;margin-top:10px}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#c9c9e0;margin-top:12px}
+.timeline{margin-top:16px;border-left:2px solid var(--line);padding-left:20px}
+.timeline .t{position:relative;margin-bottom:18px}
+.timeline .t::before{content:"";position:absolute;left:-27px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--violet)}
+.timeline .t b{color:var(--ink)}
+.timeline .t .m{font-family:var(--mono);font-size:12px;color:var(--lilac)}
+footer{margin-top:72px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+
+<div class="eyebrow">GuntingLab · Feature plan · Dec 2026</div>
+<h1>Online queue for barbershops<br><b>Scan, wait anywhere, come back on time.</b></h1>
+<p class="lede">Customers scan a QR code at the shop, get a queue number and can wait anywhere: the mamak, the car, at home nearby. The barber presses one button when a customer has paid, and the next customer is called on their phone. Each shop runs this on its own address, such as <code>joebarber.guntinglab.my</code>. It is web only, with nothing to install, and it is separate from the APK.</p>
+<p class="meta">Status: proposal · Builds on the existing FastAPI backend, the SQLite shops table and the Cloudflare → Nginx Proxy Manager setup</p>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">00</span>The plan in short</h2>
+<div class="card hl">
+  <div class="tldr">
+    <div><i>1</i><p><strong>One printed QR per shop</strong>, stuck at the door and the counter. It opens <code>joebarber.guntinglab.my</code>. The customer types a name (phone number optional) and gets a number. No app, no account, no OTP.</p></div>
+    <div><i>2</i><p><strong>The customer's page is the ticket.</strong> It shows their number, how many people are ahead and an estimated wait, and refreshes itself every few seconds.</p></div>
+    <div><i>3</i><p><strong>Two alerts, not one.</strong> The first comes when 2 people are ahead ("Get ready, come back to the shop"). The second comes when it is their turn ("Your turn: Chair 2"). The early alert is what makes "wait anywhere" work: a single alert at the moment of the call means people arrive late and the chair sits empty.</p></div>
+    <div><i>4</i><p><strong>The barber sees a single large button per chair, "Siap &amp; Seterusnya" (Done &amp; Next).</strong> It is pressed after payment. It closes the current customer and calls the next one. Smaller buttons cover <em>Skip (not here)</em> and <em>+ Walk-in</em>.</p></div>
+    <div><i>5</i><p><strong>Notifications use free channels first:</strong> sound and vibration on the open page, plus Web Push. A paid WhatsApp alert can come later as an add-on. See section 04 for the reasons.</p></div>
+    <div><i>6</i><p><strong>Subdomains come from one wildcard DNS record</strong> (<code>*.guntinglab.my</code>). When you create a shop in <code>/admin</code>, you choose its slug and the shop's address works immediately. No per-shop DNS or certificates are needed.</p></div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">01</span>How a day at the shop works</h2>
+<p>This is the full flow, written from what happens in a real Malaysian barbershop on a Saturday afternoon.</p>
+<div class="flow">
+  <div class="step"><b>Scan QR</b><span>At the door, or from a shared link. The page shows the current queue length and the estimated wait <em>before</em> the customer joins.</span><div class="who">Customer</div></div>
+  <div class="step"><b>Join</b><span>Name, plus phone if they want it. Tap "Ambil Nombor" (Take a number) and get number 14.</span><div class="who">Customer</div></div>
+  <div class="step"><b>Wait anywhere</b><span>The page shows "5 people ahead · ~35 min". The customer taps "Turn on alerts" once.</span><div class="who">Customer</div></div>
+  <div class="step"><b>Get-ready alert</b><span>When 2 people are ahead, the phone buzzes: "Get ready, come back to the shop."</span><div class="who">System</div></div>
+  <div class="step"><b>Done &amp; Next</b><span>The previous customer pays and the barber presses the button on Chair 2.</span><div class="who">Barber</div></div>
+  <div class="step"><b>Your turn</b><span>Push alert, a loud sound and a full-screen "No. 14 → Chair 2". The TV board shows the same.</span><div class="who">System</div></div>
+</div>
+
+<h3>What happens when things don't go to plan</h3>
+<table>
+  <tr><th>Situation</th><th>What the system does</th></tr>
+  <tr><td><strong>The customer is called but isn't there</strong></td><td>The barber presses <em>Skip</em> and the system calls the next person. The skipped customer's page says "You missed your turn, tap I'm here." When they tap it, they go straight to the front of the line, without jumping ahead of anyone already being served. This is fair and needs no arguing at the counter.</td></tr>
+  <tr><td><strong>Walk-in without a phone</strong> (pakcik, kids)</td><td>The barber taps <em>+ Walk-in</em>, types a name or leaves it blank, and the customer gets the next number. They wait inside and watch the TV board or listen for their number. One queue covers everyone.</td></tr>
+  <tr><td><strong>The customer changes their mind</strong></td><td>The page has a "Cancel" button, so the queue shortens and everyone's estimate improves.</td></tr>
+  <tr><td><strong>Someone joins from home, 30 km away</strong></td><td>This is allowed, because remote joining is a selling point. Limits stop abuse: one active ticket per phone/browser, a maximum queue length set by the shop (for example 25), and joining only while the shop has the queue <em>open</em>. No-shows are skipped like anyone else.</td></tr>
+  <tr><td><strong>Several barbers / chairs</strong></td><td>One shared queue. Each chair has its own Done &amp; Next button, and the next waiting customer goes to whichever chair frees up first. Asking for a specific barber is left to Phase 2.</td></tr>
+  <tr><td><strong>The barber's phone dies</strong></td><td>All state lives on the server. The barber logs in from any other phone or the shop tablet with the shop PIN and carries on.</td></tr>
+  <tr><td><strong>Shop closes / a new day starts</strong></td><td>The barber taps "Tutup Giliran" (Close queue) to stop new joins while still serving the people already waiting. Numbers reset to 1 at midnight (Malaysia time), and leftover tickets are closed automatically.</td></tr>
+  <tr><td><strong>The customer's internet is patchy</strong></td><td>The page polls the server and catches up when the connection comes back. If the phone was offline at the moment of the call, the alert still plays as soon as the page reconnects, and the TV board and the barber calling the number aloud act as backup.</td></tr>
+</table>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">02</span>Screens</h2>
+<p>There are four screens, all on the shop's subdomain and all plain mobile web pages. Labels are in BM, with an EN toggle as on the landing page.</p>
+
+<div class="mocks">
+  <div class="mock">
+    <div class="phone">
+      <div class="shop"><b>Joe Barber</b>joebarber.guntinglab.my</div>
+      <div class="pill"><span>Dalam giliran</span><b>5 orang</b></div>
+      <div class="pill"><span>Anggaran menunggu</span><b>~35 min</b></div>
+      <div style="height:6px"></div>
+      <div class="input">Nama anda</div>
+      <div class="input">No. telefon (pilihan)</div>
+      <div class="btnm">Ambil Nombor</div>
+      <div class="small" style="margin-top:auto">Buka · 10 pg – 10 mlm</div>
+    </div>
+    <div class="cap">A · Join (from QR)</div>
+  </div>
+
+  <div class="mock">
+    <div class="phone">
+      <div class="shop"><b>Joe Barber</b>Nombor anda</div>
+      <div class="big">14</div>
+      <div class="small">Arfan</div>
+      <div class="pill"><span>Di depan anda</span><b>2 orang</b></div>
+      <div class="pill"><span>Anggaran</span><b>~12 min</b></div>
+      <div class="alert">Sila bersedia &amp; kembali ke kedai</div>
+      <div class="btnm ghost">🔔 Notifikasi: aktif</div>
+      <div class="btnm ghost" style="margin-top:auto">Batal giliran</div>
+    </div>
+    <div class="cap">B · Customer ticket (live)</div>
+  </div>
+
+  <div class="mock">
+    <div class="phone">
+      <div class="row"><div class="btnm ghost">Giliran: BUKA</div><div class="btnm ghost">+ Walk-in</div></div>
+      <div class="chair">
+        <div class="h"><span>KERUSI 1 · JOE</span><span>12 min</span></div>
+        <div class="c">No. 12 · Hafiz</div>
+        <div class="btnm green">Siap &amp; Seterusnya</div>
+        <div class="btnm ghost" style="margin-top:6px">Tak hadir (skip)</div>
+      </div>
+      <div class="chair">
+        <div class="h"><span>KERUSI 2 · ALI</span><span>kosong</span></div>
+        <div class="btnm green">Panggil Seterusnya</div>
+      </div>
+      <div class="q"><span>14 · Arfan</span><span>8 min</span></div>
+      <div class="q"><span>15 · Walk-in</span><span>5 min</span></div>
+      <div class="q"><span>16 · Danial</span><span>1 min</span></div>
+    </div>
+    <div class="cap">C · Barber dashboard</div>
+  </div>
+
+  <div class="mock">
+    <div class="tv">
+      <div class="l">
+        <div class="small" style="text-align:left">SEDANG DILAYAN</div>
+        <div class="now"><b>12</b><span>Kerusi 1 · Joe</span></div>
+        <div class="now"><b>14</b><span>Kerusi 2 · Ali</span></div>
+      </div>
+      <div class="r">Seterusnya<b>15 · 16 · 17</b>Menunggu<b>~20 min</b><div class="qr"></div>Imbas untuk beratur</div>
+    </div>
+    <div class="cap">D · TV board (/tv): old tablet or smart TV</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card"><h3 style="margin-top:0">Barber login</h3><p>The barber goes to <code>joebarber.guntinglab.my/barber</code> and enters a <strong>6-digit shop PIN</strong>. The device stays logged in for 90 days with a secure cookie. There are no emails or passwords for barbers to forget. The shop shares the PIN with its staff, and you can reset it from <code>/admin</code>.</p></div>
+  <div class="card"><h3 style="margin-top:0">Privacy</h3><p>The TV board and the join page show <strong>numbers only</strong>, never names or phones. Phone numbers are optional and are deleted with the ticket's personal data after 24 hours. Only anonymous counts and durations are kept for stats, which keeps the feature within PDPA expectations.</p></div>
+  <div class="card"><h3 style="margin-top:0">QR poster</h3><p>The barber dashboard has a <strong>"Print QR poster"</strong> button that produces an A5 sheet with the shop name, the QR code and "Imbas untuk beratur · Scan to queue". The QR never changes, so it is printed once and laminated.</p></div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">03</span>Wait-time estimate</h2>
+<p>Customers are happier with an honest estimate than with none. Keep the calculation simple and self-correcting:</p>
+<pre>avg_cut   = median duration (called → done) of the shop's last 20 completed tickets
+            (default 25 min until there is enough data; shop can override)
+chairs    = chairs that have served someone in the last 60 min (min 1)
+eta       = ceil(people_ahead / chairs) × avg_cut  − minutes the current cut has already taken
+shown as  = "~35 min"   (rounded to 5 min; "Sekejap lagi" (any moment now) when under 5)</pre>
+<p>The median stops a single 1-hour colour job from skewing everyone's estimate. The figure updates on every poll, so it gets more accurate as the line moves.</p>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">04</span>Notifications: which way, and why</h2>
+<p>This is the hardest part to get right, because phones are strict about websites sending alerts. These are the realistic options:</p>
+<table>
+  <tr><th>Channel</th><th>Cost</th><th>Works on</th><th>Verdict</th></tr>
+  <tr><td><strong>Live page: sound, vibration, full-screen</strong></td><td>Free</td><td>Every phone, while the page is open or in a recent tab</td><td><span class="tag go">Phase 1</span>The baseline. It always works and needs no permission.</td></tr>
+  <tr><td><strong>Web Push</strong> (browser notification)</td><td>Free</td><td>Android Chrome/Samsung Internet: yes, even with the screen locked. iPhone: only if the customer adds the page to the Home Screen (iOS 16.4+).</td><td><span class="tag go">Phase 1</span>Covers most Android users, who are the majority in Malaysia, at zero cost. iPhone users get a short "Add to Home Screen for alerts" hint and otherwise fall back to the live page.</td></tr>
+  <tr><td><strong>WhatsApp message</strong> (WhatsApp Business Cloud API)</td><td>Paid per message, with Meta business verification and approved templates</td><td>Everyone, the most reliable option</td><td><span class="tag warn">Phase 2</span>The best experience, but it adds setup work and a running cost. Offer it later as a paid add-on or in a higher plan, and only to customers who entered a phone number.</td></tr>
+  <tr><td><strong>SMS</strong></td><td>Paid per SMS</td><td>Everyone</td><td><span class="tag no">Skip</span>Costs about the same as WhatsApp, and Malaysians read WhatsApp more.</td></tr>
+  <tr><td><strong>Barber calls the number aloud + TV board</strong></td><td>Free</td><td>Customers inside the shop</td><td><span class="tag go">Phase 1</span>Already how shops work. Keep it as the fallback.</td></tr>
+</table>
+<p><strong>Recommendation:</strong> launch with the live page, Web Push and the TV board. That covers the common case at no cost per message. Add WhatsApp once shops are using the queue and ask for it, so you know it is worth paying for.</p>
+
+<h3>Alert timeline for one customer</h3>
+<div class="timeline">
+  <div class="t"><span class="m">Join</span><br><b>"No. 14 · 5 people ahead · ~35 min."</b> A prompt asks the customer to turn on alerts.</div>
+  <div class="t"><span class="m">2 ahead (shop can set 1–3)</span><br><b>Push + vibrate: "Lagi 2 orang. Sila kembali ke kedai."</b> (2 more people, please come back to the shop.)</div>
+  <div class="t"><span class="m">Called</span><br><b>Push + loud sound + full-screen: "Giliran anda! Kerusi 2 · Ali"</b> (Your turn! Chair 2 · Ali.) The sound repeats until the customer taps "On my way".</div>
+  <div class="t"><span class="m">Skipped</span><br><b>"Anda terlepas giliran. Tekan Saya dah sampai."</b> (You missed your turn. Tap "I'm here".)</div>
+  <div class="t"><span class="m">Done</span><br><b>"Terima kasih!"</b> (Thank you!) Optional: link to the shop's Google review or Instagram.</div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">05</span>Subdomain per shop</h2>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">One-time setup (you)</h3>
+    <ol>
+      <li>Cloudflare DNS: add <code>A  *  → VPS IP</code>, proxied (orange cloud). The free Universal SSL certificate already covers <code>*.guntinglab.my</code>.</li>
+      <li>Cloudflare: create an <strong>Origin Certificate</strong> for <code>*.guntinglab.my</code> (free, valid for 15 years) and load it into Nginx Proxy Manager as a custom certificate. This avoids Let's Encrypt DNS challenges.</li>
+      <li>NPM: add a proxy host <code>*.guntinglab.my</code> that sends <em>all paths</em> to the backend (<code>172.17.0.1:8000</code>) and passes the <code>Host</code> header.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Per new shop (automatic)</h3>
+    <ol>
+      <li>In <code>/admin</code> → New shop, a <strong>Slug</strong> field is filled in from the shop name (Joe Barber → <code>joebarber</code>) and can be edited.</li>
+      <li>The backend reads <code>Host</code>, takes the slug and looks up the shop. An unknown slug shows a friendly "Kedai tidak dijumpai" (Shop not found) page.</li>
+      <li>Admin shows the shop's link, PIN and QR poster for you to send by WhatsApp.</li>
+    </ol>
+    <p>Reserved slugs that cannot be taken: <code>www admin api app mail tv barber q</code>. Slugs are lowercase a–z, 0–9 and hyphen, 3–30 characters.</p>
+  </div>
+</div>
+<p style="margin-top:14px">Today, shops are created by you after a WhatsApp payment, so "every new barber gets a subdomain" happens at that step. Barbers registering themselves (pick a slug, start a trial) is Phase 3. It only makes sense once enough barbers are signing up that doing it by hand gets in the way.</p>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">06</span>Technical design</h2>
+<p>The queue reuses the existing backend (<code>backend/main.py</code>, FastAPI) and the same SQLite file as licensing, with no new servers. Pages are plain HTML and JS served by FastAPI, in the same style as the landing page, with no build step.</p>
+
+<h3>Database (new / changed)</h3>
+<pre>shops            + slug TEXT UNIQUE, + pin_hash TEXT, + queue_open INTEGER,
+                 + max_queue INTEGER DEFAULT 25, + notify_ahead INTEGER DEFAULT 2,
+                 + avg_cut_min INTEGER NULL   -- manual override
+
+chairs           id, shop_id, label ("Kerusi 1 · Joe"), active, sort
+
+tickets          id, shop_id, day (YYYY-MM-DD MYT), number,
+                 name, phone NULL, source ('qr' | 'walkin'),
+                 status ('waiting' | 'called' | 'missed' | 'done' | 'cancelled'),
+                 chair_id NULL, token_hash,            -- customer's secret link
+                 push_sub JSON NULL, notified_ahead INTEGER DEFAULT 0,
+                 created_at, called_at, done_at
+                 UNIQUE(shop_id, day, number)</pre>
+
+<h3>Endpoints (all resolved by subdomain)</h3>
+<table>
+  <tr><th>Who</th><th>Route</th><th>Purpose</th></tr>
+  <tr><td>Customer</td><td><code>GET /</code></td><td>Join page (A), or the ticket page (B) if the browser already holds a ticket</td></tr>
+  <tr><td>Customer</td><td><code>POST /api/q/join</code></td><td>Create a ticket and set a cookie with the ticket token. Rate-limited per IP and device.</td></tr>
+  <tr><td>Customer</td><td><code>GET /api/q/me</code></td><td>Number, status, people ahead, ETA, assigned chair. Polled every 5 s.</td></tr>
+  <tr><td>Customer</td><td><code>POST /api/q/me/push</code> · <code>/cancel</code> · <code>/here</code></td><td>Save the Web Push subscription, cancel, or return after a miss</td></tr>
+  <tr><td>Anyone</td><td><code>GET /tv</code> · <code>GET /api/q/board</code></td><td>Numbers being served and up next, with no personal data</td></tr>
+  <tr><td>Barber</td><td><code>POST /api/barber/login</code></td><td>PIN → 90-day session cookie. Locks out after repeated failures (reuses <code>too_many_failures</code>).</td></tr>
+  <tr><td>Barber</td><td><code>GET /api/barber/queue</code></td><td>Chairs + the full queue with names</td></tr>
+  <tr><td>Barber</td><td><code>POST /api/barber/next/{chair}</code></td><td>Mark the current ticket <em>done</em>, call the next one, send push alerts</td></tr>
+  <tr><td>Barber</td><td><code>POST /api/barber/skip/{chair}</code> · <code>/walkin</code> · <code>/open</code> · <code>/close</code></td><td>The remaining dashboard actions</td></tr>
+</table>
+
+<h3>Key choices</h3>
+<ul>
+  <li><strong>Polling every 5 s instead of WebSockets.</strong> Polling is simple, works through Cloudflare and NPM unchanged, and survives patchy mobile data. 20 shops × 30 open pages comes to about 120 tiny requests per second at peak, which FastAPI and SQLite handle easily. Switch to Server-Sent Events only if load ever requires it.</li>
+  <li><strong>"Next" is one transaction</strong> (done → call next → recalculate positions), so two barbers pressing at the same moment can never call the same customer.</li>
+  <li><strong>Push is sent in the background</strong> after the response returns (Python <code>pywebpush</code> with VAPID keys in <code>backend/.env</code>), so the barber's button always responds instantly.</li>
+  <li><strong>A small service worker</strong> (<code>/sw.js</code>) per subdomain receives push messages and opens the ticket when tapped. A web manifest makes "Add to Home Screen" work for iPhone users.</li>
+  <li><strong>Licence check:</strong> the queue runs only while the shop's licence is active (reusing <code>shop_status</code>, including the grace days), so it fits the existing plans.</li>
+  <li><strong>Daily cleanup job</strong> (startup and hourly): close old tickets, and wipe names, phones and push subscriptions older than 24 h.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">07</span>Phases</h2>
+<div class="grid">
+  <div class="card hl">
+    <span class="tag go">Phase 1 · MVP</span>
+    <h3>Queue that works in a real shop</h3>
+    <ul>
+      <li>Wildcard subdomain + slug in admin</li>
+      <li>PIN login, barber dashboard (Done &amp; Next, Skip, Walk-in, Open/Close)</li>
+      <li>Join page + live ticket page, ETA</li>
+      <li>Alerts: live page + Web Push, "2 ahead" and "your turn"</li>
+      <li>TV board, printable QR poster</li>
+      <li>Daily reset + data cleanup</li>
+    </ul>
+    <p><strong>Pilot with 1–2 friendly shops for 2 weeks</strong> before you announce it.</p>
+  </div>
+  <div class="card">
+    <span class="tag warn">Phase 2</span>
+    <h3>Make customers happier</h3>
+    <ul>
+      <li>WhatsApp alerts (paid add-on)</li>
+      <li><strong>"Pick your style while you wait"</strong>: the ticket page shows the GuntingLab hairstyle catalogue, the customer taps a style, and the barber sees it on the ticket. This ties the queue to your core product and sells the APK.</li>
+      <li>Choose a preferred barber (or "any")</li>
+      <li>Simple stats: customers per day, average cut time, peak hours</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag">Phase 3</span>
+    <h3>Grow without you in the loop</h3>
+    <ul>
+      <li>Self-service sign-up: pick a slug and start a trial</li>
+      <li>Shop profile page on the subdomain: hours, prices, map, Instagram</li>
+      <li>Queue-only cheaper plan for shops that don't want the APK</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<h2><span class="n">08</span>Decisions for you</h2>
+<table>
+  <tr><th>Question</th><th>Recommendation</th></tr>
+  <tr><td>Is the queue part of the existing licence, or sold separately?</td><td><strong>Include it in all plans, including the trial.</strong> It gives barbers a reason to use GuntingLab every day, not only when a customer is unsure about a style, and that helps renewals.</td></tr>
+  <tr><td>Should the phone number be required?</td><td><strong>Optional.</strong> Asking for it adds friction at the door, and it is only needed once WhatsApp alerts exist.</td></tr>
+  <tr><td>When should the "get ready" alert fire?</td><td><strong>2 people ahead by default</strong>, adjustable by each shop (1–3), since a 15-minute shop and a 40-minute shop need different lead times.</td></tr>
+  <tr><td>Should remote joining be allowed?</td><td><strong>Yes, with the shop's queue limit and open/close switch.</strong> It is the main reason customers will love it.</td></tr>
+  <tr><td>Who is a "barber" in the system?</td><td><strong>The shop</strong>: one PIN per shop, chairs labelled with barber names. Separate barber accounts add complexity that small shops don't need.</td></tr>
+</table>
+
+<footer>GuntingLab · queue feature plan · docs/queue-plan.html</footer>
+</main>
+</body>
+</html>
